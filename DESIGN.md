@@ -41,6 +41,7 @@ Non-goals: no DSH plugin, no new DDD vocabulary skills (reuse the installed `dom
 z-workflow/
   AGENTS.md                  repo rules for agents working here
   DESIGN.md                  this file
+  docs/coding-standards.md   how to write here: the reference behind the authoring rules
   skills/<name>/SKILL.md     one directory per skill (<= 1 level deep)
   skills/<name>/references/  details loaded on demand
   skills/zw/references/harness/  the harness adapters, one file per harness
@@ -59,7 +60,7 @@ z-workflow/
   samples/                   proof runs (v1 acceptance)
 ```
 
-Frontmatter stays inside the portable subset: `name`, `description`, and optionally `disable-model-invocation`. The two text fields are single-line YAML strings and the invocation flag is a boolean. Harness-specific metadata stays outside frontmatter. When Codex metadata is present, its implicit-invocation policy matches that flag.
+Frontmatter stays inside the portable subset: `name`, `description`, and optionally `disable-model-invocation`. Harness-specific metadata stays outside frontmatter, and Codex metadata, when present, matches the invocation flag. The syntax those fields stay inside, and the policy line, are in `docs/coding-standards.md` under Frontmatter subset and Codex invocation policy; reach them when writing or changing either.
 
 ## 4. Skill inventory
 
@@ -110,7 +111,7 @@ Drafts are gitignored; only settled artifacts are committed. Tickets and specs d
 
 The notes gate is the vendored copy of write-notes-like-deepseek: `vendor/write-notes-like-deepseek/scripts/verify-agent-note-tree.ts`, `verify-agent-note-format.ts` and `verify-archived-agent-notes.ts`, run through `npx tsx` against the notes tree. z-workflow adds no note rule of its own, so a tree that passes here passes the upstream skill, and the reverse holds too. Sealing and the archive move are the same vendored scripts, `verify-archived-agent-notes.ts --write` and `archive-agent-note.ts`. `verify-artifacts.mjs` checks ticket numbering and dependency order, spec-to-ticket links, and the no-file-paths rule. It ships inside `skills/zw/scripts/` so a skills-CLI install carries it.
 
-`verify-install.mjs` is this repo's own gate, run with `--all` so every directory under `skills/` is judged. On an installed root, which other skill sets usually share, it judges only this workflow's namespace, `zw` and `zw-*`, and counts the rest. It checks directories and symlinked skills, the name shape, frontmatter scalar syntax and types, Codex invocation policy, and vendor integrity. It follows first-party Markdown resource references, including playbooks and templates, and resolves sibling resources inside the installed skills root. A shipped file that no installed document names fails too, so a resource cannot ship with nothing protecting it. Target-repo paths and provenance citations are not install dependencies. Upstream vendor contents remain governed by their hash manifests.
+`verify-install.mjs` is this repo's own gate, run with `--all` so every directory under `skills/` is judged. On an installed root, which other skill sets usually share, it judges only this workflow's namespace, `zw` and `zw-*`, and counts the rest. It checks the name shape, symlinked skill directories, the frontmatter subset and Codex policy, and vendor integrity, and it holds the contract in both directions: every resource a skill names ships, and every shipped file is named by an installed document. `docs/coding-standards.md` under Skill resources has the resolution mechanics behind that: how a resource path resolves, which paths are not dependencies, and which need no name.
 
 `playbooks.mjs` resolves which routes are in effect for a repo: the project layer first, then the user's, then the built-ins. It validates nothing: a playbook binds by its wording, so the checker has nothing to add.
 
