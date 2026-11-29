@@ -8,6 +8,7 @@ There are no workspace packages, generated bundles, build prerequisites, or depe
 Each helper's `--test` mode runs its fixtures. Use the affected helper's mode during a fix.
 Run an install regression through `verify-install.mjs <skills-root>` and an artifact regression through `verify-artifacts.mjs <repo-root>`.
 Add `--all` when the root is this repo's own `skills/` tree, so a directory outside the `zw` namespace is judged instead of skipped.
+Without the flag the install check judges only `zw` and `zw-*`, the scope for an installed root that other skill sets share.
 Those CLIs are the verification route for checker changes.
 
 ## Full gate
@@ -19,9 +20,9 @@ sh scripts/gate.sh
 The script runs these steps in order and stops at the first failure, naming the command that failed:
 
 1. The seven self-tests: `verify-install.mjs`, `verify-artifacts.mjs`, `playbooks.mjs`, `role-route.mjs`, `zw-how`'s `coverage.mjs`, `scripts/upstream-drift.mjs` and `scripts/verify-authoring.mjs`, each with `--test`.
-2. The install check on `skills/` with `--all`, the authoring check on every skill, and the offline check of every `- Upstream:` line.
+2. The install check on `skills/` with `--all`, which is this repo's own gate, the authoring check on every skill, and the offline check of every `- Upstream:` line.
 3. The artifact check on this repo.
-4. The three vendored notes checkers, through `npx tsx`.
+4. The three vendored notes checkers under `skills/zw-write-notes-like-deepseek/vendor/write-notes-like-deepseek/scripts/`, `verify-agent-note-tree.ts`, `verify-agent-note-format.ts` and `verify-archived-agent-notes.ts`, through `npx tsx`.
 5. The installer's syntax check, its self-test under temporary home directories, and its dry run.
 
 CI runs the same script on every push to `main` and on every pull request, from `.github/workflows/gate.yml`.
@@ -43,13 +44,16 @@ One row per mechanical rule this repo keeps, with what enforces it. A rule that 
 | A skill directory is named `zw` or `zw-<kebab-case>`, and its frontmatter name matches | `verify-install.mjs` | the gate |
 | Frontmatter stays in the portable subset, and Codex policy matches the invocation mode | `verify-install.mjs` | the gate |
 | Every named resource ships, and every shipped file is named by an installed document | `verify-install.mjs` | the gate |
+| A skill directory may be a symlink and an empty skills root is valid, while a broken skill link fails the check | `verify-install.mjs` | the gate |
 | A skill body has its title, its sections in order and a Harness section with three cases, stays under 120 lines, keeps CLI flags out of `## Steps`, and has no em dash | `scripts/verify-authoring.mjs` | the gate |
 | A model-invoked description starts "Use when", and a human-invoked one does not | `scripts/verify-authoring.mjs` | the gate |
 | Every skill records its source as an `- Upstream:` line in the fixed form, or says none | `scripts/upstream-drift.mjs --records` | the gate |
 | A vendored file matches its `VENDOR.md` hash, and an omitted file is absent | `verify-install.mjs` | the gate |
+| A note tree passes upstream's own tree, format and archive checks, and no note rule is added here | the vendored write-notes-like-deepseek checkers | the gate |
 | A draft written from the spec and ticket templates passes the artifact check | `verify-artifacts.mjs --test` | the gate |
 | A ticket's blockers exist and carry lower numbers, and a spec names its sibling tickets | `verify-artifacts.mjs` | the target repo, in the closing step |
 | A spec or a ticket names no file path and no line number | `verify-artifacts.mjs` | the target repo, in the closing step |
+| The artifact check runs beside the notes gate in `zw`'s closing step and `zw-implement`'s last step, and a repo that skips either one is unverified, not clean | `verify-artifacts.mjs` and the notes checkers | the target repo |
 | A fixture the artifact checker ships is one its self-test depends on | `verify-artifacts.mjs --test` | the gate |
 | Every `- Upstream:` line names a commit the upstream has and a path that commit holds | `scripts/upstream-drift.mjs` | on demand, with the network |
 | Re-running the installer converges, a dry run changes nothing, and it never takes a link from a live checkout or removes another checkout's | `link-skills.sh --test` | the gate |

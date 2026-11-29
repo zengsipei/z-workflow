@@ -39,8 +39,9 @@ Non-goals: no DSH plugin, no new DDD vocabulary skills (reuse the installed `dom
 
 ```
 z-workflow/
-  AGENTS.md                  repo rules for agents working here
+  AGENTS.md                  the route to the rules and the guards for agents working here
   DESIGN.md                  this file
+  docs/coding-standards.md   how to write here: the authoring, vendoring and install rules
   skills/<name>/SKILL.md     one directory per skill (<= 1 level deep)
   skills/<name>/references/  details loaded on demand
   skills/zw/references/harness/  the harness adapters, one file per harness
@@ -59,7 +60,7 @@ z-workflow/
   samples/                   proof runs (v1 acceptance)
 ```
 
-Frontmatter stays inside the portable subset: `name`, `description`, and optionally `disable-model-invocation`. The two text fields are single-line YAML strings and the invocation flag is a boolean. Harness-specific metadata stays outside frontmatter. When Codex metadata is present, its implicit-invocation policy matches that flag.
+Frontmatter stays inside the portable subset: `name`, `description`, and optionally `disable-model-invocation`. Harness-specific metadata stays outside frontmatter, and Codex metadata, when present, matches the invocation flag. The syntax those fields stay inside, and the policy line, are in `docs/coding-standards.md` under Frontmatter subset and Codex invocation policy; reach them when writing or changing either.
 
 ## 4. Skill inventory
 
@@ -110,13 +111,13 @@ Drafts are gitignored; only settled artifacts are committed. Tickets and specs d
 
 The notes gate is the vendored copy of write-notes-like-deepseek: `vendor/write-notes-like-deepseek/scripts/verify-agent-note-tree.ts`, `verify-agent-note-format.ts` and `verify-archived-agent-notes.ts`, run through `npx tsx` against the notes tree. z-workflow adds no note rule of its own, so a tree that passes here passes the upstream skill, and the reverse holds too. Sealing and the archive move are the same vendored scripts, `verify-archived-agent-notes.ts --write` and `archive-agent-note.ts`. `verify-artifacts.mjs` checks ticket numbering and dependency order, spec-to-ticket links, and the no-file-paths rule. It ships inside `skills/zw/scripts/` so a skills-CLI install carries it.
 
-`verify-install.mjs` is this repo's own gate, run with `--all` so every directory under `skills/` is judged. On an installed root, which other skill sets usually share, it judges only this workflow's namespace, `zw` and `zw-*`, and counts the rest. It checks directories and symlinked skills, the name shape, frontmatter scalar syntax and types, Codex invocation policy, and vendor integrity. It follows first-party Markdown resource references, including playbooks and templates, and resolves sibling resources inside the installed skills root. A shipped file that no installed document names fails too, so a resource cannot ship with nothing protecting it. Target-repo paths and provenance citations are not install dependencies. Upstream vendor contents remain governed by their hash manifests.
+`verify-install.mjs` is this repo's own gate, run with `--all` so every directory under `skills/` is judged. On an installed root, which other skill sets usually share, it judges only this workflow's namespace, `zw` and `zw-*`, and counts the rest. It checks the name shape, symlinked skill directories, the frontmatter subset and Codex policy, and vendor integrity, and it holds the contract in both directions: every resource a skill names ships, and every shipped file is named by an installed document. `docs/coding-standards.md` under Skill resources has the resolution mechanics behind that: how a resource path resolves, which paths are not dependencies, and which need no name.
 
 `playbooks.mjs` resolves which routes are in effect for a repo: the project layer first, then the user's, then the built-ins. It validates nothing: a playbook binds by its wording, so the checker has nothing to add.
 
 `zw-how`'s `scripts/coverage.mjs` is not a gate. It prints which subsystem units no note claims and which `implemented` notes carry no `## Scope`, then exits zero whatever it says, because a tree also written by the upstream skill directly is heterogeneous by construction. Its own `--test` does exit non-zero, like every checker here.
 
-No host hooks in a target repo: the gate runs where the workflow already runs, namely the closing step of `zw` and the last step of `zw-implement`. Each checker exits non-zero and prints what failed. This repo's own gate is one command, `scripts/gate.sh`, and CI runs it on every push to `main` and every pull request, so the checkers that judge other repos are themselves checked without anyone remembering to. The same script runs `scripts/verify-authoring.mjs`, which holds each skill to the mechanical authoring rules in `AGENTS.md`, and the offline record check of `scripts/upstream-drift.mjs`.
+No host hooks in a target repo: the gate runs where the workflow already runs, namely the closing step of `zw` and the last step of `zw-implement`. Each checker exits non-zero and prints what failed. This repo's own gate is one command, `scripts/gate.sh`, and CI runs it on every push to `main` and every pull request, so the checkers that judge other repos are themselves checked without anyone remembering to. The same script runs `scripts/verify-authoring.mjs`, which holds each skill to the mechanical authoring rules in `docs/coding-standards.md`, and the offline record check of `scripts/upstream-drift.mjs`.
 
 ## 7. Harness adaptation
 
@@ -136,7 +137,7 @@ Run the spine once on psst: `zw` -> `zw-wayfinder` -> `zw-to-spec` -> `zw-to-tic
 
 ## 9. Risks
 
-- Twenty-one self-maintained skills is a real upkeep cost; the frozen list in `AGENTS.md` is what keeps it bounded.
+- Twenty-one self-maintained skills is a real upkeep cost; the frozen list in `DESIGN.md` section 4 is what keeps it bounded.
 - Self-contained copies drift from upstream. Each skill records the upstream repo, commit and path it was taken from, and `scripts/upstream-drift.mjs` prints which of them moved. Nothing re-syncs a skill: reading the upstream diff and deciding stays manual.
 - Without host hooks the gates are honour-system wherever a human skips the closing step.
 - `docs/agents/build-and-test.md` is prose nobody checks: a build command that changes costs one wrong diagnosis before the file is fixed. That is still cheaper than the same diagnosis on every run.
