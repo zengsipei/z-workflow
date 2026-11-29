@@ -39,9 +39,9 @@ Non-goals: no DSH plugin, no new DDD vocabulary skills (reuse the installed `dom
 
 ```
 z-workflow/
-  AGENTS.md                  repo rules for agents working here
+  AGENTS.md                  the route to the rules and the guards for agents working here
   DESIGN.md                  this file
-  docs/coding-standards.md   how to write here: the reference behind the authoring rules
+  docs/coding-standards.md   how to write here: the authoring, vendoring and install rules
   skills/<name>/SKILL.md     one directory per skill (<= 1 level deep)
   skills/<name>/references/  details loaded on demand
   skills/zw/references/harness/  the harness adapters, one file per harness
@@ -117,7 +117,7 @@ The notes gate is the vendored copy of write-notes-like-deepseek: `vendor/write-
 
 `zw-how`'s `scripts/coverage.mjs` is not a gate. It prints which subsystem units no note claims and which `implemented` notes carry no `## Scope`, then exits zero whatever it says, because a tree also written by the upstream skill directly is heterogeneous by construction. Its own `--test` does exit non-zero, like every checker here.
 
-No host hooks in a target repo: the gate runs where the workflow already runs, namely the closing step of `zw` and the last step of `zw-implement`. Each checker exits non-zero and prints what failed. This repo's own gate is one command, `scripts/gate.sh`, and CI runs it on every push to `main` and every pull request, so the checkers that judge other repos are themselves checked without anyone remembering to. The same script runs `scripts/verify-authoring.mjs`, which holds each skill to the mechanical authoring rules in `AGENTS.md`, and the offline record check of `scripts/upstream-drift.mjs`.
+No host hooks in a target repo: the gate runs where the workflow already runs, namely the closing step of `zw` and the last step of `zw-implement`. Each checker exits non-zero and prints what failed. This repo's own gate is one command, `scripts/gate.sh`, and CI runs it on every push to `main` and every pull request, so the checkers that judge other repos are themselves checked without anyone remembering to. The same script runs `scripts/verify-authoring.mjs`, which holds each skill to the mechanical authoring rules in `docs/coding-standards.md`, and the offline record check of `scripts/upstream-drift.mjs`.
 
 ## 7. Harness adaptation
 
@@ -137,7 +137,7 @@ Run the spine once on psst: `zw` -> `zw-wayfinder` -> `zw-to-spec` -> `zw-to-tic
 
 ## 9. Risks
 
-- Twenty-one self-maintained skills is a real upkeep cost; the frozen list in `AGENTS.md` is what keeps it bounded.
+- Twenty-one self-maintained skills is a real upkeep cost; the frozen list in `DESIGN.md` section 4 is what keeps it bounded.
 - Self-contained copies drift from upstream. Each skill records the upstream repo, commit and path it was taken from, and `scripts/upstream-drift.mjs` prints which of them moved. Nothing re-syncs a skill: reading the upstream diff and deciding stays manual.
 - Without host hooks the gates are honour-system wherever a human skips the closing step.
 - `docs/agents/build-and-test.md` is prose nobody checks: a build command that changes costs one wrong diagnosis before the file is fixed. That is still cheaper than the same diagnosis on every run.

@@ -69,5 +69,6 @@ helpers reached through first-party Markdown references, and every shipped file 
 
 ## Working in this repo
 
-Read `AGENTS.md` before writing a skill. `docs/workflow-dag.md` is the graph. `sh scripts/gate.sh` runs every
-check, and `node scripts/upstream-drift.mjs` prints which pinned upstream sources have moved.
+Read `docs/coding-standards.md` before writing a skill, for the rules and the reference behind them.
+`AGENTS.md` is the route to it and the guards. `docs/workflow-dag.md` is the graph. `sh scripts/gate.sh` runs
+every check, and `node scripts/upstream-drift.mjs` prints which pinned upstream sources have moved.

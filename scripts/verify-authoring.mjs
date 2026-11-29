@@ -6,16 +6,17 @@
  *   node scripts/verify-authoring.mjs [<skillsDir>]
  *   node scripts/verify-authoring.mjs --test
  *
- * AGENTS.md numbers the rules; this checks the mechanical ones, per skill:
- * - Rule 3: a model-invoked description starts "Use when", and a human-invoked one does not.
- * - Rule 4: the body opens with "# <name>"; the sections it has keep the order Fires when, Steps,
- *   Artifacts, Done, Harness, Provenance; Harness is present and names DSH, Claude Code and Codex.
- *   The rule lets a skill omit a section that would be empty, so no other section is required.
- * - Rule 5: Steps holds no CLI flag.
- * - Rule 6: SKILL.md stays under 120 lines.
- * - Rule 8: no em dash in SKILL.md or in a Markdown resource the skill wrote itself.
+ * docs/coding-standards.md numbers the rules under Skill authoring; this checks the mechanical ones,
+ * per skill:
+ * - coding-standards rule 3: a model-invoked description starts "Use when", and a human-invoked one does not.
+ * - coding-standards rule 4: the body opens with "# <name>"; the sections it has keep the order Fires
+ *   when, Steps, Artifacts, Done, Harness, Provenance; Harness is present and names DSH, Claude Code
+ *   and Codex. That rule lets a skill omit a section that would be empty, so no other section is required.
+ * - coding-standards rule 5: Steps holds no CLI flag.
+ * - coding-standards rule 6: SKILL.md stays under 120 lines.
+ * - coding-standards rule 8: no em dash in SKILL.md or in a Markdown resource the skill wrote itself.
  *
- * verify-install.mjs owns the install contract and rules 1 and 2; scripts/upstream-drift.mjs owns
+ * verify-install.mjs owns the install contract and coding-standards rules 1 and 2; scripts/upstream-drift.mjs owns
  * the Upstream lines, and so reports a skill with no Provenance. A vendor tree and a script's fixtures are not this repo's
  * prose and are skipped.
  *
@@ -47,7 +48,7 @@ function markdownFiles(dir, prefix = "") {
 
 function checkSkill(skillDir, name, push) {
   const lines = readFileSync(join(skillDir, "SKILL.md"), "utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
-  if (lines.length >= MAX_LINES) push("SKILL.md has " + lines.length + " lines; rule 6 keeps it under " + MAX_LINES + ", so move detail into references/");
+  if (lines.length >= MAX_LINES) push("SKILL.md has " + lines.length + " lines; coding-standards rule 6 keeps it under " + MAX_LINES + ", so move detail into references/");
 
   const close = lines[0] === "---" ? lines.indexOf("---", 1) : -1;
   const front = close === -1 ? [] : lines.slice(1, close);
@@ -55,11 +56,11 @@ function checkSkill(skillDir, name, push) {
   const description = (front.find((line) => line.startsWith("description:")) || "").slice("description:".length).trim().replace(/^["']/, "");
   const human = front.some((line) => /^disable-model-invocation:\s*true\s*$/.test(line));
   const triggers = /^Use when\b/.test(description);
-  if (human && triggers) push("a human-invoked description is one plain line, not \"Use when\" trigger phrasing (rule 3)");
-  if (!human && !triggers) push("a model-invoked description starts \"Use when\", because it is what the model matches a request against (rule 3)");
+  if (human && triggers) push("a human-invoked description is one plain line, not \"Use when\" trigger phrasing (coding-standards rule 3)");
+  if (!human && !triggers) push("a model-invoked description starts \"Use when\", because it is what the model matches a request against (coding-standards rule 3)");
 
   const first = body.find((line) => line.trim() !== "");
-  if (first !== "# " + name) push("the body opens with \"# " + name + "\", found " + JSON.stringify(first ?? "") + " (rule 4)");
+  if (first !== "# " + name) push("the body opens with \"# " + name + "\", found " + JSON.stringify(first ?? "") + " (coding-standards rule 4)");
 
   const headings = [];
   let fenced = false;
@@ -67,11 +68,11 @@ function checkSkill(skillDir, name, push) {
     if (/^\s{0,3}\x60\x60\x60/.test(line)) fenced = !fenced;
     else if (!fenced && line.startsWith("## ")) headings.push({ title: line.slice(3).trim(), index });
   });
-  if (!headings.some((h) => h.title === "Harness")) push("no \"## Harness\" section; every skill names the three harness cases (rule 4, DESIGN section 7)");
+  if (!headings.some((h) => h.title === "Harness")) push("no \"## Harness\" section; every skill names the three harness cases (coding-standards rule 4, DESIGN section 7)");
   const present = headings.filter((h) => ORDERED.includes(h.title));
   for (let i = 1; i < present.length; i++) {
     if (ORDERED.indexOf(present[i].title) < ORDERED.indexOf(present[i - 1].title)) {
-      push("\"## " + present[i].title + "\" comes after \"## " + present[i - 1].title + "\"; rule 4 fixes the order " + ORDERED.join(", "));
+      push("\"## " + present[i].title + "\" comes after \"## " + present[i - 1].title + "\"; coding-standards rule 4 fixes the order " + ORDERED.join(", "));
     }
   }
   const section = (title) => {
@@ -80,18 +81,18 @@ function checkSkill(skillDir, name, push) {
     return body.slice(headings[at].index + 1, at + 1 < headings.length ? headings[at + 1].index : body.length);
   };
   const harness = section("Harness");
-  if (harness) for (const host of HARNESSES) if (!harness.join("\n").includes(host)) push("\"## Harness\" does not say what happens in " + host + " (rule 4)");
+  if (harness) for (const host of HARNESSES) if (!harness.join("\n").includes(host)) push("\"## Harness\" does not say what happens in " + host + " (coding-standards rule 4)");
   const steps = section("Steps");
   if (steps) {
     steps.forEach((line) => {
       const flag = CLI_FLAG.exec(line);
-      if (flag) push("\"## Steps\" names the CLI flag " + flag[1] + "; rule 5 puts flags under \"## Harness\"");
+      if (flag) push("\"## Steps\" names the CLI flag " + flag[1] + "; coding-standards rule 5 puts flags under \"## Harness\"");
     });
   }
 
   for (const rel of markdownFiles(skillDir)) {
     readFileSync(join(skillDir, rel), "utf8").split("\n").forEach((line, index) => {
-      if (line.includes(EM_DASH)) push(rel + ":" + (index + 1) + ": an em dash; rule 8 bans it");
+      if (line.includes(EM_DASH)) push(rel + ":" + (index + 1) + ": an em dash; coding-standards rule 8 bans it");
     });
   }
 }
