@@ -124,7 +124,9 @@ function selfTest() {
   const check = (label, ok) => { if (!ok) failures.push(label); };
 
   const builtin = resolveRoutes(join(tmpdir(), "no-such-repo"), join(tmpdir(), "no-such-user"));
-  check("the shipped routes are the five shapes", ["bug-fix", "feature", "investigation", "refactor", "ship"].every((name) => builtin.list.some((entry) => entry.name === name)));
+  const shipped = readdirSync(BUILTIN_DIR).filter((entry) => entry.endsWith(".md")).map((entry) => entry.slice(0, -3)).sort();
+  check("the five task shapes still ship", ["bug-fix", "feature", "investigation", "refactor", "ship"].every((name) => builtin.list.some((entry) => entry.name === name)));
+  check("every shipped route is a file", shipped.every((name) => existsSync(join(BUILTIN_DIR, name + ".md"))));
   check("a route that matches nothing is not invented", builtin.list.every((entry) => entry.source === "builtin"));
 
   const tmp = realpathSync(mkdtempSync(join(tmpdir(), "playbooks-")));
@@ -147,7 +149,8 @@ function selfTest() {
   check("a user route wins over the built-in", at("release").source === "user");
   check("a new project route is added", at("spike").source === "project");
   check("a built-in with nothing over it stays builtin", at("ship").source === "builtin");
-  check("only markdown files are routes", routes.list.map((entry) => entry.name).join(",") === "bug-fix,feature,investigation,refactor,release,ship,spike");
+  const inEffect = [...new Set([...shipped, "release", "spike"])].sort().join(",");
+  check("only markdown files are routes", routes.list.map((entry) => entry.name).join(",") === inEffect);
   check("the winning file is the one read", /our way/.test(readFileSync(at("feature").file, "utf8")));
   check("the built-in is still readable underneath", existsSync(join(BUILTIN_DIR, "feature.md")));
 
@@ -188,7 +191,7 @@ function selfTest() {
     [["--repo", "--list"], "--repo needs a path"],
     [["--nope"], "unknown flag --nope"],
     [["feature", "ship"], "unexpected argument ship"],
-    [["nosuch", "--repo", repo, "--user", user], "no route named nosuch; in effect: bug-fix, feature, "],
+    [["nosuch", "--repo", repo, "--user", user], "no route named nosuch; in effect: " + inEffect.split(",").join(", ")],
   ];
   for (const [args, reason] of refused) {
     const result = run(args, tmp);

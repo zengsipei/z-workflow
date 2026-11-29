@@ -87,7 +87,7 @@ Side lanes never block the spine. `zw-handoff` and `zw-retro` are leaves: nothin
 
 ## Playbook routes
 
-Five routes cross the same nodes, one file each under `skills/zw/playbooks/`, and `.agents/zw-playbooks/` layers a repo's own and the user's over them, nearest name wins. `zw` resolves the routes in effect, picks the matching one, and copies its steps into the todo list. The table below mirrors the shipped five; `playbooks.mjs --list` is what a given repo actually runs.
+Twenty-five routes cross the same nodes, one file each under `skills/zw/playbooks/`, and `.agents/zw-playbooks/` layers a repo's own and the user's over them, nearest name wins. `zw` resolves the routes in effect, picks the matching one, and copies its steps into the todo list. The table below mirrors the shipped routes; `playbooks.mjs --list` is what a given repo actually runs, and `capabilities.mjs --list` is what each route's capability resolves to on this machine.
 
 | Shape | Route |
 |---|---|
@@ -96,6 +96,25 @@ Five routes cross the same nodes, one file each under `skills/zw/playbooks/`, an
 | Investigation | Answer from evidence, `zw-write-notes-like-deepseek` the finding, build nothing unless the answer needs a sketch. Its Hillclimb branch states a metric and a stop predicate, freezes a harness, loops one hypothesis per attempt with a row per attempt in the experiment log, and hands an accepted change to Feature |
 | Refactor | `zw-create-verification-skill` when the repo has no drivable route, then one drive and the metric gate's three numbers before any change; `zw-wayfinder` for the target shape; `zw-to-spec` with the seam decided; `zw-to-tickets` as expand-contract slices; `zw-implement`; drive `verify-<app>` again on the same surface; `zw-code-review` with the metric gate named |
 | Ship | `zw-code-review` on the whole diff with the metric gate named; drive `verify-<app>` for evidence, after `zw-create-verification-skill` when the repo has no route; then land by repo convention |
+| Autopilot | Resolve the `autopilot-full` capability and read it where it resolves; map the names that body uses; write the grant and the exit predicate; one owner per item through `zw-implement`; verify on the `independent-verifier` route; a run-log row per head |
+| Babysit | Declare the mode first; resolve the `pr-babysit` capability and follow its stop conditions for that mode; resolve the forge; work the frontier only; one batched push per round; stop at the operator's line |
+| Autonomous run | Resolve the `autonomous-run` capability; write the exit predicate first; name the wake mechanism or its gap; keep mid-run discoveries; one verified unit per iteration; a run-log row per iteration |
+| Autopilot stack | Run Autopilot with its merge step replaced: stop at verified and hand the queue over, and stack a change only where it builds on another |
+| Orchestrate | Resolve the `orchestrate` capability; fix the topology; take one unit through kickoff, owner, verifier and landing before fanning out; read diffs rather than summaries; ask only for real decisions |
+| Multi-phase plan | Skip when the change is one or two files; settle questions by prototype; one verifiable unit per section with unit, live and number evidence; name the execution route; hand back and stop |
+| Pause safely | Explicit only: stop at a boundary, take no irreversible action, one wip commit, and a resume note written off context through `zw-handoff` |
+| Session pickup | Read the prior trail as authoritative, reconstruct the state, diff done against planned, route the remainder, verify the inherited claims on the real artifact |
+| Perf issue | Resolve `perf-issue`; baseline on the real surface first; order the fixes cheapest first and stop at the first that meets the target; one change per attempt with before and after numbers |
+| Hillclimb | Resolve `hillclimb`; one metric, a stop predicate with an attempt floor, a frozen harness; one hypothesis per iteration, kept only when it clears noise and the gate |
+| Eval | Resolve `eval`; frame the question and the rubric; hold the blinding; one sanitized tree per candidate; one blind judge from another family; read the outputs yourself |
+| Runtime forensics | Resolve `runtime-forensics`; capture a real signal, reduce it, prove the mechanism on the live process, map it to source, change nothing |
+| Trace forensics | Resolve `trace-forensics`; load the artifact with the right tool, make it queryable, narrow to the cause, attribute through its own symbols |
+| Prototype | Resolve `prototype`; name the decision, build throwaway in a scratch tree, observe the thing being decided, recommend, hand the direction to Feature |
+| Visual parity | Resolve `visual-parity`; baseline before any migration, hold the anti-shortcut rules, one component at a time, a zero image difference or it is not parity |
+| Opening a change | Resolve `opening-a-pr`; branch off the base, one verifiable unit, a body that opens on why and cites evidence, report the head, hand to Babysit or Ship |
+| Worktree cleanup | Resolve `worktree-cleanup`; audit from git's own list, cross-check the pinned and active sessions, pause on uncommitted work, prune the confirmed set, report free space |
+| Authoring a skill | Resolve `authoring-a-skill`; apply the repo's own standard, keep only prose that changes a decision, check it mechanically, add tests only where structural |
+| Refactoring, Shipping | Pointers to the Refactor and Ship routes under the upstream names |
 
 ## Gates
 

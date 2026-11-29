@@ -15,13 +15,13 @@ Non-goals: no DSH plugin, no new DDD vocabulary skills (reuse the installed `dom
 | # | Decision | Why |
 |---|---|---|
 | D1 | Host-neutral, lives under `.agents/skills` | Owner's call: not a DSH-only workflow |
-| D2 | Self-contained: a needed capability is vendored byte-identical, and only the skill body that drives it is written here | Refactoring a copy forks behaviour silently; a verbatim copy can be re-synced and proved |
+| D2 | Only a byte-identical asset is vendored: a checker, a CLI, an agent definition. Prose a route needs is read where it sits, through the capability ladder in D21, and only the route that drives it is written here | A copy of prose forks silently and ages with nobody noticing, where a read order picks up the upstream's own edits; an executable copy is the one thing a read cannot replace |
 | D3 | Every self-authored skill carries the `zw-` prefix; the entry skill is `zw` | Never collides with the 27 installed matt skills or the 46 that pstack-dsh, a third party's DSH port of cursor pstack, installed |
 | D4 | Skills plus zero-dependency check scripts | Discipline needs mechanical teeth, not more prose |
 | D5 | Decision notes live in `<repo>/.agents/notes` with a unified format and a checker | Notes travel with the code and show up in review |
 | D6 | Local artifacts by default; a repo with a tracker uses the tracker | the tracker is whatever `docs/agents/issue-tracker.md` names; empty repos still work |
 | D7 | Scope: the spine plus verification plus notes, 10-21 skills | Each skill must be one the owner actually reaches for |
-| D9 | No step names an external skill. A capability the spine needs is copied in as a `zw-` skill; installed skills are reference only. A target repo's `verify-<app>` skill is this workflow's own artifact, generated there, and a route may name it | The workflow must run with no host-specific skill set present |
+| D9 | No step names an external skill by name; a step names a capability, and the capability resolves local first, then to an installed upstream file read verbatim, then to a `skip:` with its reason. `skills/zw/scripts/capabilities.mjs` proves each resolution. A target repo's `verify-<app>` skill is this workflow's own artifact, generated there, and a route may name it | The workflow must run with no host-specific skill set present, and it must use an upstream when one is present. Naming a capability keeps both; naming an installed skill kept only the first, so the twenty-three upstream shapes could not run at all |
 | D8 | v1 is done when the spine runs once on a real repo, artifacts kept as samples | Otherwise this becomes a documentation project |
 | D10 | Delegation is one adapter per harness under `skills/zw/references/harness/`, pointed at by sibling path; the two agent definitions are cursor pstack's own files, vendored verbatim, and every route keyed by playbook, sub-workload or agent type comes from z-workflow's own key table at `~/.agents/zw-roles.md` | The harness-specific part gets one home, and nothing in the workflow depends on an installed plugin |
 | D11 | A playbook is a markdown file under `skills/zw/playbooks/`, and `.agents/zw-playbooks/` layers a repo's own and then the user's over it, the same name replacing; a route binds by its wording, and nothing checks it | Adapting the workflow is writing a file, and the route keeps the weight of a procedure rather than a hint |
@@ -34,6 +34,7 @@ Non-goals: no DSH plugin, no new DDD vocabulary skills (reuse the installed `dom
 | D18 | Invocation follows the upstream skill: one shipped human-invoked stays human-invoked here, one shipped model-invoked stays model-invoked. A merged skill takes the mode of the source the workflow routes to, and says so in `Provenance`. A step that needs a human-invoked skill reads its body by sibling path (`../zw-how/SKILL.md`) and follows it | A description in context is the price of a model-invoked skill, and upstream already decided which skills earn it; the read is one file open, paid only when a step needs it, where a wrong guess about the mode is silent |
 | D19 | An explanation worth paying for twice is kept as an `implemented` Agent Note carrying a `## Scope` section, and subsystem coverage is printed by `zw-how`'s `scripts/coverage.mjs` on demand, never stored as a file | Reusing the existing notes tree adds no document class, and D14 holds because upstream accepts a free section. A stored index is the one shared writable file two branches edit at once, so it is derived at print time instead. The report is a hint and exits zero: a note written with the upstream skill directly carries no `## Scope`, which is the adoption curve, not a failure |
 | D20 | A source is one line in a fixed form, `- Upstream:` with the repo, the commit and the path, in a skill's `## Provenance` or in a `VENDOR.md`. The repo is the one the text was taken from, never a port of it, and the pin is the commit the local text descends from. `scripts/upstream-drift.mjs` reads the lines and prints which paths moved | The record was prose nobody read: six skills named a port's version where the upstream commit belonged, one pin was newer than its text, and recorded paths had moved upstream with no command to say so. A line a script can read is a line a script can prove |
+| D21 | A route step that needs another publisher names a capability. `skills/zw/references/capabilities.md` holds the ladder, one table of capabilities and one of the names an upstream body uses, and `skills/zw/scripts/capabilities.mjs` resolves the first and checks the second: it fails on a local path that does not exist, a row that can never resolve, a row declaring no missing step, and a duplicate | Composition was the reason the repo exists and independence had replaced it: installed upstreams were reference only, while vendoring covered three asset trees and no prose, so a partial install read as a complete one. One ladder keeps both promises, and a checker keeps the gap visible |
 
 ## 3. Repo layout
 
@@ -45,7 +46,8 @@ z-workflow/
   skills/<name>/SKILL.md     one directory per skill (<= 1 level deep)
   skills/<name>/references/  details loaded on demand
   skills/zw/references/harness/  the harness adapters, one file per harness
-  skills/zw/playbooks/*.md   the five built-in routes, one file each
+  skills/zw/playbooks/*.md   the built-in routes, one file each
+  skills/zw/references/capabilities.md  the ladder, the capability table, and the names an upstream body uses
   skills/<name>/scripts/     skill-local helpers, executable
   skills/<name>/vendor/      third-party files, byte-identical, with VENDOR.md beside them
   skills/<name>/agents/      harness metadata for one skill, never a second SKILL.md
@@ -55,6 +57,7 @@ z-workflow/
   scripts/verify-authoring.mjs  the authoring rules a script can read
   skills/zw/scripts/verify-artifacts.mjs  spec/ticket contract checker (zero deps)
   skills/zw/scripts/verify-install.mjs    install and vendor-integrity checker (zero deps)
+  skills/zw/scripts/capabilities.mjs      capability resolver and table check (zero deps)
   skills/zw-write-notes-like-deepseek/vendor/write-notes-like-deepseek/  the notes skill and its checkers, verbatim
   docs/adr/                  architecture decision records
   samples/                   proof runs (v1 acceptance)
@@ -115,6 +118,8 @@ The notes gate is the vendored copy of write-notes-like-deepseek: `vendor/write-
 
 `playbooks.mjs` resolves which routes are in effect for a repo: the project layer first, then the user's, then the built-ins. It validates nothing: a playbook binds by its wording, so the checker has nothing to add.
 
+`capabilities.mjs` is the one checker a route's wording does answer to, and it checks the table rather than the prose. `--list` prints where each capability resolves in this environment. `--check` fails on a local path that does not exist here, a row that names no path at all, a row declaring no missing step, and a duplicate capability, so a partial install cannot read as a complete one.
+
 `zw-how`'s `scripts/coverage.mjs` is not a gate. It prints which subsystem units no note claims and which `implemented` notes carry no `## Scope`, then exits zero whatever it says, because a tree also written by the upstream skill directly is heterogeneous by construction. Its own `--test` does exit non-zero, like every checker here.
 
 No host hooks in a target repo: the gate runs where the workflow already runs, namely the closing step of `zw` and the last step of `zw-implement`. Each checker exits non-zero and prints what failed. This repo's own gate is one command, `scripts/gate.sh`, and CI runs it on every push to `main` and every pull request, so the checkers that judge other repos are themselves checked without anyone remembering to. The same script runs `scripts/verify-authoring.mjs`, which holds each skill to the mechanical authoring rules in `docs/coding-standards.md`, and the offline record check of `scripts/upstream-drift.mjs`.
@@ -140,6 +145,7 @@ Run the spine once on psst: `zw` -> `zw-wayfinder` -> `zw-to-spec` -> `zw-to-tic
 - Twenty-one self-maintained skills is a real upkeep cost; the frozen list in `DESIGN.md` section 4 is what keeps it bounded.
 - Self-contained copies drift from upstream. Each skill records the upstream repo, commit and path it was taken from, and `scripts/upstream-drift.mjs` prints which of them moved. Nothing re-syncs a skill: reading the upstream diff and deciding stays manual.
 - Without host hooks the gates are honour-system wherever a human skips the closing step.
+- A capability's installed path is a guess about another package's layout. The checker reports the row as missing rather than as broken when the layout moves, so a moved upstream costs one route that degrades before it costs a wrong diagnosis.
 - `docs/agents/build-and-test.md` is prose nobody checks: a build command that changes costs one wrong diagnosis before the file is fixed. That is still cheaper than the same diagnosis on every run.
 - The vendored checkers need `npx tsx` on first run, so a machine with no network and no cache runs the notes gate only after one install. That is the price of running the upstream script instead of a port.
 - A vendor tree drifts if nobody runs the drift report. `VENDOR.md` carries a sha256 per file and `verify-install.mjs` compares the tree against it, so an edited copy fails instead of passing as the original, and the drift report says when the upstream file itself changed.

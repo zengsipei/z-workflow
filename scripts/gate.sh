@@ -15,10 +15,12 @@ step() {
 step node skills/zw/scripts/verify-install.mjs --test
 step node skills/zw/scripts/verify-artifacts.mjs --test
 step node skills/zw/scripts/playbooks.mjs --test
+step node skills/zw/scripts/capabilities.mjs --test
 step node skills/zw/scripts/role-route.mjs --test
 step node skills/zw-how/scripts/coverage.mjs --test
 step node scripts/upstream-drift.mjs --test
 step node scripts/verify-authoring.mjs --test
+step node skills/zw/scripts/capabilities.mjs --check
 step node skills/zw/scripts/verify-install.mjs skills --all
 step node scripts/verify-authoring.mjs skills
 step node scripts/upstream-drift.mjs --records

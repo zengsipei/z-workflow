@@ -83,7 +83,8 @@ The `<skill-dir>/` prefix names that same installed directory in a command.
 Prefix a resource directory with `./` or `../` to resolve its path from the referring document.
 A sibling resource or body, such as `../zw/references/harness/index.md` or `../zw-technical-writing/SKILL.md`, resolves inside the installed skills root.
 Other local filename links resolve from the referring Markdown file. First-party Markdown resources are followed recursively, with visited paths stopping reference cycles.
-The five built-in playbooks are named resources; checking that they ship adds no schema to their prose.
+The built-in playbooks are named resources; checking that they ship adds no schema to their prose.
+A capability table, `references/capabilities.md`, is a named resource too, and the checker that reads it is named for the same reason.
 
 Target-repo paths, including `<repo>/` paths, and citations under `## Provenance` are not install dependencies.
 Vendored resources are checked against `VENDOR.md`, including intentional omissions, rather than interpreting upstream examples as local dependencies.
@@ -91,3 +92,25 @@ An operational skill body that depends on another file outside `skills/` breaks 
 
 The converse holds: every file a skill ships is named by an installed document, so deleting it fails the check. Naming a directory names no file in it, so a file added beside named ones fails until a step names it too.
 `SKILL.md`, `agents/` metadata, `vendor/`, `scripts/fixtures/` and dot-entries need no name. A manifest covers a vendor tree, and a script's `--test` covers its fixtures.
+
+## Capabilities
+
+How a route names work it does not own, and what that costs. Reach this when a route step needs a
+publisher other than this skill set, or when an upstream file is about to be copied.
+
+A step that needs another publisher names a capability, never a skill from an installed set.
+`skills/zw/references/capabilities.md` holds the ladder and two tables;
+`skills/zw/scripts/capabilities.mjs` reads the first and checks both.
+
+- The capability table's header is exactly `| Capability | Local | Installed | When missing |`, one row per
+  capability. `Local` paths resolve under the skills root, and `Installed` paths under each search
+  directory in order, first match winning. `-` means none.
+- Every row declares what a missing capability costs. An empty cell fails the check, because a silent
+  failure is the one thing the table exists to prevent, and so does a row naming no path at all.
+- A name that an upstream body uses goes in the second table, with what it resolves to here. A name in
+  neither table is a skipped step carrying its reason.
+- Copying upstream prose into a route is the thing this forbids. The table names the file, the route
+  reads it at the price of one open, and the upstream keeps its own edits.
+- Vendoring is for a byte-identical asset only: a checker, a CLI, an agent definition. The split is what
+  D2 says, and the reason is that an executable copy cannot be replaced by a read.
+

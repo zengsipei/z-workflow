@@ -15,7 +15,7 @@ The user starts a task that will change code, docs, or a running system, and no 
 ## Steps
 
 1. Restate the goal in your own words: what they want, the problem behind it, and the smallest change that would satisfy it. Do not wait for confirmation. If the evidence rules out the change they asked for, show that and stop.
-2. Pick the playbook. `scripts/playbooks.mjs` prints the routes in effect for the target repo, nearest layer first, and the one that wins by name. Point it at the target repo, which is not always the directory the session started in; it reports the repo root it used, so a route resolved against the wrong repo is visible. Copy the winning route's steps into the todo list, then add the task's own steps after them. These are procedures, not suggestions: follow them as written. A step you cannot take stays in the list marked `skip: <reason>`, and a step marked Mandatory is not skippable at all.
+2. Pick the playbook. `scripts/playbooks.mjs` prints the routes in effect for the target repo, nearest layer first, and the one that wins by name. Point it at the target repo, which is not always the directory the session started in; it reports the repo root it used, so a route resolved against the wrong repo is visible. Copy the winning route's steps into the todo list, then add the task's own steps after them. These are procedures, not suggestions: follow them as written. A step you cannot take stays in the list marked `skip: <reason>`, and a step marked Mandatory is not skippable at all. A step that needs a publisher names a capability instead of a skill, resolved by `scripts/capabilities.mjs` against `references/capabilities.md`: local first, then an upstream file read where it sits, then a declared skip. The phrase-to-route table in `references/playbooks.md` is read before any question, because a request that names a shape has already picked its route.
 3. If the repo records no issue tracker, triage labels, domain layout or build and test topology, write them now from `references/repo-setup.md`, in the files that skill names. Every later step reads those files instead of guessing.
 4. Settle the drivable route before the spine reaches anything that delegates implementation: a project-local verification skill, or an equivalent script that launches the app and drives one user path. Feature and Refactor run `zw-create-verification-skill` first when the repo has none, and finish it before implementation starts. A Bug fix whose reproduction on the real surface fails stops there instead of building one. Name the route you found.
 5. Run the spine for the matched playbook, in order, handing off to the named skill at each step. A model-invoked skill is loaded; a human-invoked one is read, by opening its `SKILL.md` at its sibling path such as `../zw-how/SKILL.md` and following it. A step whose artifact already exists is verified, not redone.
@@ -24,15 +24,12 @@ The user starts a task that will change code, docs, or a running system, and no 
 
 ## Playbooks
 
-Five routes, one file each under `playbooks/`. Anything under `.agents/zw-playbooks/` replaces or adds to them, the project layer first, then the user's, then these. Whatever the file says is the route: it is prose, so it binds by its wording rather than by a checker. `references/playbooks.md` has the lookup order and the convention.
+Seven routes today, one file each under `playbooks/`, and the shapes upstream ships beside them arrive the same way: a short route that names a capability. Anything under `.agents/zw-playbooks/` replaces or adds to them, the project layer first, then the user's, then these. Whatever the file says is the route: it is prose, so it binds by its wording rather than by a checker. `references/playbooks.md` has the lookup order and the convention.
 
-| Route | When it fits |
-|---|---|
-| [Feature](playbooks/feature.md) | new behaviour, landing as reviewed code |
-| [Bug fix](playbooks/bug-fix.md) | something broken, cause unknown |
-| [Investigation](playbooks/investigation.md) | an answer, not a change |
-| [Refactor](playbooks/refactor.md) | same behaviour, new shape |
-| [Ship](playbooks/ship.md) | the work exists, only landing remains |
+The five task shapes are Feature, Bug fix, Investigation, Refactor and Ship, and twenty-five routes
+are in effect today, covering the twenty-three shapes the upstream set ships. `references/playbooks.md`
+lists every one with the capability it needs, so this file stays the trigger table rather than a route
+inventory.
 
 The routes bind by their wording, not by a checker: nothing validates a playbook file and nothing refuses to run one. A Mandatory line is the part that is not negotiable, verification first among them, and a route that cannot be followed is a blocker the reply names rather than a step quietly dropped.
 
@@ -59,7 +56,7 @@ Rigor scales with the risk rather than with the effort: a one-way door or a wide
 
 ## Done
 
-- Playbook steps are in the todo list, with every skip carrying a reason.
+- Playbook steps are in the todo list, with every skip carrying a reason, and a skipped capability step names the capability as well.
 - The verification route was settled before any delegation: found and named, or `zw-create-verification-skill` run and finished first.
 - Every claimed artifact exists at its path.
 - The notes gate and the artifact checker both exit zero against the target repo.
