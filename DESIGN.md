@@ -19,7 +19,7 @@ Non-goals: no DSH plugin, no new DDD vocabulary skills (reuse the installed `dom
 | D3 | Every self-authored skill carries the `zw-` prefix; the entry skill is `zw` | Never collides with the 27 installed matt skills or the 46 that pstack-dsh, a third party's DSH port of cursor pstack, installed |
 | D4 | Skills plus zero-dependency check scripts | Discipline needs mechanical teeth, not more prose |
 | D5 | Decision notes live in `<repo>/.agents/notes` with a unified format and a checker | Notes travel with the code and show up in review |
-| D6 | Local artifacts by default; a repo with a tracker uses the tracker | psst (Gitea) keeps its single ledger; empty repos still work |
+| D6 | Local artifacts by default; a repo with a tracker uses the tracker | the tracker is whatever `docs/agents/issue-tracker.md` names; empty repos still work |
 | D7 | Scope: the spine plus verification plus notes, 10-21 skills | Each skill must be one the owner actually reaches for |
 | D9 | No step names an external skill. A capability the spine needs is copied in as a `zw-` skill; installed skills are reference only. A target repo's `verify-<app>` skill is this workflow's own artifact, generated there, and a route may name it | The workflow must run with no host-specific skill set present |
 | D8 | v1 is done when the spine runs once on a real repo, artifacts kept as samples | Otherwise this becomes a documentation project |
@@ -94,7 +94,7 @@ Frontmatter stays inside the portable subset: `name`, `description`, and optiona
 |---|---|---|
 | Decision map | `.scratch/<feature>/map.md` | tracker map ticket, or `docs/maps/` |
 | Spec | `.scratch/<feature>/spec.md` | `docs/specs/<slug>.md` or tracker |
-| Tickets | `.scratch/<feature>/tickets/NN-<slug>.md` | tracker issues (psst: Gitea, commit carries `Closes #n`) |
+| Tickets | `.scratch/<feature>/tickets/NN-<slug>.md` | tracker issues from the repo's `docs/agents/issue-tracker.md`, the commit carrying `Closes #n` |
 | Decision note | none | `<repo>/.agents/notes/{proposed,implemented,rejected,archived}/<class>/yyyy-mm-dd-topic.md`, sealed by its own `archived/manifest.json` |
 | Repo config | none | `<repo>/docs/agents/issue-tracker.md`, `<repo>/docs/agents/triage-labels.md`, `<repo>/docs/agents/domain.md`, and z-workflow's own `<repo>/docs/agents/build-and-test.md` |
 | Glossary | none | `<repo>/GLOSSARY.md` |

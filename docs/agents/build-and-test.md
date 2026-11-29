@@ -54,6 +54,8 @@ One row per mechanical rule this repo keeps, with what enforces it. A rule that 
 | A ticket's blockers exist and carry lower numbers, and a spec names its sibling tickets | `verify-artifacts.mjs` | the target repo, in the closing step |
 | A spec or a ticket names no file path and no line number | `verify-artifacts.mjs` | the target repo, in the closing step |
 | The artifact check runs beside the notes gate in `zw`'s closing step and `zw-implement`'s last step, and a repo that skips either one is unverified, not clean | `verify-artifacts.mjs` and the notes checkers | the target repo |
+| A feature under `.scratch/` holds only `spec.md`, `map.md` and `tickets/NN-<slug>.md`, so a draft the checker cannot read fails instead of passing unread | `verify-artifacts.mjs` | the target repo, in the closing step |
+| Where the repo names a tracker, an approved ticket exists as an issue and the spec's `Tickets:` line names its `#<n>` | `verify-artifacts.mjs` with its published mode | the target repo, after publishing |
 | A fixture the artifact checker ships is one its self-test depends on | `verify-artifacts.mjs --test` | the gate |
 | Every `- Upstream:` line names a commit the upstream has and a path that commit holds | `scripts/upstream-drift.mjs` | on demand, with the network |
 | Re-running the installer converges, a dry run changes nothing, and it never takes a link from a live checkout or removes another checkout's | `link-skills.sh --test` | the gate |

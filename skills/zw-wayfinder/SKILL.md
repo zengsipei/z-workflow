@@ -41,7 +41,7 @@ Use when the user names an existing map or ticket. The ticket types, the claim, 
 - Decision map, draft: `.scratch/<feature>/map.md`
 - Decision map, settled: tracker map ticket, or `docs/maps/`
 - Decision ticket, draft: `.scratch/<feature>/tickets/NN-<slug>.md`
-- Decision ticket, settled: tracker issues (psst: Gitea, commit carries `Closes #n`)
+- Decision ticket, settled: tracker issues from the repo's `docs/agents/issue-tracker.md`, the commit carrying `Closes #n`
 
 ## Done
 

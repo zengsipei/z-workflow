@@ -8,6 +8,19 @@ Copy the one that matches the repo: `vendor/matt/setup-matt-pocock-skills/issue-
 
 Read by `zw-to-spec` before a spec is published, by `zw-to-tickets` before tickets are filed, and by `zw-wayfinder` before a map is settled. Without it a step guesses the tracker, and a guess sends an artifact to the wrong place.
 
+Copying the file is not the setup. Its claims are what every later step trusts, and a forge's capabilities are the claim most likely to be wrong: one repo recorded that its forge had no issue dependencies, the same forge answered a dependency read with an empty list, and three sessions filed nothing before the mistake cost a tracker migration. Probe first, then record what answered beside the claim:
+
+- Sub-issues: create one scratch issue, attach a second as its sub-issue, read the parent back.
+- Dependencies: attach a `blocked_by` edge, read it back from both sides.
+- Writes: the same smoke test covers create, comment, edit, assign and close. A write can fail where a read succeeds, because a remote's owner path may redirect on reads only.
+
+```text
+Verified 2026-11-29: gh api /repos/<owner>/<repo>/issues/1/sub_issues -> []
+Verified 2026-11-29: gt issue edit 9 -> "repository zsp/psst not found"; -R <owner>/<repo> answers
+```
+
+A capability line with no command behind it is a guess, and the next session reads a guess as a fact. Close the scratch issues the smoke test opened, so the proof costs no litter.
+
 ## docs/agents/triage-labels.md
 
 Copy `vendor/matt/setup-matt-pocock-skills/triage-labels.md` and replace the right column with this tracker's real label strings: the five roles are `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human` and `wontfix`.
@@ -30,6 +43,8 @@ z-workflow's own file. It records the repo's build and test topology, which is t
 - Whether the suite runs in parallel, and the cheap subset: one file, one package, or a changed-since filter.
 
 Read before the first verification command of a run. A missing entry costs a diagnosis the first time a change touches two packages, and the minutes a full run costs are what decide whether it runs once or three times.
+
+- Whether the repo runs z-workflow's artifact checker, `node <zw-skill>/scripts/verify-artifacts.mjs <repoRoot>`, inside its own check command, and where. A checker that runs only when an agent remembers to call it is a memory test; record the command in this file and wire it into the repo's gate.
 
 ## GLOSSARY.md
 

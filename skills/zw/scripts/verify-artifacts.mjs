@@ -10,8 +10,12 @@
  * and the exit code is non-zero.
  *
  * Known limitations:
- * - Only .scratch/<feature>/spec.md and .scratch/<feature>/tickets/NN-<slug>.md
- *   are checked; other .scratch entries are ignored.
+ * - A feature holds spec.md, map.md and tickets/NN-<slug>.md. Any other .md
+ *   sitting directly in the feature directory is an error, because a draft
+ *   this checker cannot read must not pass as checked.
+ * - The tracker is never called. With --published, a spec's Tickets line must
+ *   name at least one issue as #<n>, and that flag is run once the repo has
+ *   docs/agents/issue-tracker.md and the tickets are filed.
  * - Path detection is line based. URLs are removed first, and common
  *   tracker routes are allowed; a bare word with a slash and a file
  *   extension counts as a path. An HTTP route passes when its method comes
@@ -167,7 +171,7 @@ function readDraft(rel, absPath, errors) {
 
 function checkSpec(rel, absPath, tickets, errors) {
   const raw = readDraft(rel, absPath, errors);
-  if (raw === null) return;
+  if (raw === null) return null;
   const src = maskSource(raw);
   const proseIdx = [];
   for (let i = 0; i < src.lines.length; i++) if (isProseLine(src, i)) proseIdx.push(i);
@@ -187,6 +191,22 @@ function checkSpec(rel, absPath, tickets, errors) {
       errors.push(rel + ": does not reference ticket " + t.prefix + "-" + t.slug + " (name it on the spec's Tickets line by its NN-<slug> token, or link it)");
     }
   }
+  return raw;
+}
+
+function ticketsBlockNamesIssue(raw) {
+  const lines = raw.replace(/\r\n?/g, "\n").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const bare = lines[i].replace(/^\s*(?:[-*+]|\d+[.)])\s+/, "").replaceAll("**", "").trim();
+    if (!/^Tickets:/.test(bare)) continue;
+    const block = [bare];
+    for (let j = i + 1; j < lines.length && block.length < 20; j++) {
+      if (/^#{1,6}\s/.test(lines[j])) break;
+      block.push(lines[j]);
+    }
+    if (/#\d+/.test(block.join("\n"))) return true;
+  }
+  return false;
 }
 
 function ticketBlockers(raw, ticket, errors) {
@@ -290,14 +310,23 @@ function checkTickets(featureRel, ticketsDir, errors) {
   return tickets;
 }
 
-function runOnRepo(repoRoot) {
+function runOnRepo(repoRoot, options) {
   repoRoot = resolve(repoRoot);
+  const published = Boolean(options && options.published);
   const errors = [];
   let count = 0;
   const scratchRoot = join(repoRoot, ".scratch");
-  if (!existsSync(scratchRoot)) return { errors, count };
+  if (!existsSync(scratchRoot)) {
+    if (published) errors.push("--published: .scratch is missing, so nothing is published");
+    return { errors, count };
+  }
   if (!statSync(scratchRoot).isDirectory()) {
     errors.push(".scratch: not a directory");
+    return { errors, count };
+  }
+  const hasTracker = existsSync(join(repoRoot, "docs", "agents", "issue-tracker.md"));
+  if (published && !hasTracker) {
+    errors.push("--published: docs/agents/issue-tracker.md is missing, so this repo has no tracker to publish to");
     return { errors, count };
   }
   for (const entry of sortedEntries(scratchRoot)) {
@@ -314,10 +343,18 @@ function runOnRepo(repoRoot) {
       }
       tickets = checkTickets(featureRel, ticketsDir, errors);
     }
+    for (const e of sortedEntries(featureDir)) {
+      if (!e.isFile() || e.name.startsWith(".") || !e.name.endsWith(".md")) continue;
+      if (e.name === "spec.md" || e.name === "map.md") continue;
+      errors.push(featureRel + "/" + e.name + ": unexpected draft file; a feature holds spec.md, map.md and tickets/NN-<slug>.md");
+    }
     const specPath = join(featureDir, "spec.md");
     if (existsSync(specPath)) {
       count += 1;
-      checkSpec(featureRel + "/spec.md", specPath, tickets, errors);
+      const raw = checkSpec(featureRel + "/spec.md", specPath, tickets, errors);
+      if (published && raw !== null && !ticketsBlockNamesIssue(raw)) {
+        errors.push(featureRel + "/spec.md: Tickets line names no issue; this repo has a tracker, so tickets settle as issues");
+      }
     }
   }
   return { errors, count };
@@ -367,7 +404,7 @@ function selfTest() {
   const failures = [];
   const cli = (...args) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...args], { encoding: "utf8" });
 
-  const passing = [["good", 4], ["dependencies/good", 4], ["shapes/good", 2], ["numbering/good", 2]];
+  const passing = [["good", 4], ["dependencies/good", 4], ["shapes/good", 2], ["numbering/good", 2], ["published/good", 1], ["published/bad", 1], ["published/notracker", 1]];
   for (const [tree, count] of passing) {
     const result = cli(join(fixturesRoot, tree));
     if (result.status !== 0 || result.stdout !== "ok: " + count + " artifacts\n" || result.stderr !== "") {
@@ -376,6 +413,9 @@ function selfTest() {
   }
 
   const failing = {
+    "stray/bad": [
+      ".scratch/listing/tickets.md: unexpected draft file; a feature holds spec.md, map.md and tickets/NN-<slug>.md",
+    ],
     "bad": [
       ".scratch/other/tickets/01-b.md: duplicate ticket number 1",
       ".scratch/sync/tickets/01-contract.md:3: :42 looks like a line number",
@@ -421,6 +461,18 @@ function selfTest() {
     for (const line of actual) if (!expected.includes(line)) failures.push(tree + ": unexpected " + JSON.stringify(line));
   }
 
+  const publishedCases = [
+    ["published/good", 0, "ok: 1 artifacts\n", ""],
+    ["published/bad", 1, "", ".scratch/release/spec.md: Tickets line names no issue; this repo has a tracker, so tickets settle as issues\n"],
+    ["published/notracker", 1, "", "--published: docs/agents/issue-tracker.md is missing, so this repo has no tracker to publish to\n"],
+  ];
+  for (const [tree, status, out, err] of publishedCases) {
+    const result = cli(join(fixturesRoot, tree), "--published");
+    if (result.status !== status || result.stdout !== out || result.stderr !== err) {
+      failures.push(tree + " --published: expected " + status + " " + JSON.stringify(out + err) + ", got " + result.status + " " + JSON.stringify(result.stdout + result.stderr));
+    }
+  }
+
   const tmp = mkdtempSync(join(tmpdir(), "verify-artifacts-"));
   const empty = cli(tmp);
   if (empty.status !== 0 || empty.stdout !== "ok: 0 artifacts\n") failures.push("a repo with no .scratch: expected exit 0 and 0 artifacts, got " + empty.status + " " + JSON.stringify(empty.stdout + empty.stderr));
@@ -449,12 +501,14 @@ function main() {
   if (args[0] === "--test") {
     process.exit(selfTest() ? 0 : 1);
   }
-  if (args.length !== 1 || args[0].startsWith("-")) {
-    console.error("Usage: node <zw-skill>/scripts/verify-artifacts.mjs <repoRoot>");
+  const published = args[1] === "--published";
+  const positional = published ? args.slice(0, 1) : args;
+  if (positional.length !== 1 || positional[0].startsWith("-")) {
+    console.error("Usage: node <zw-skill>/scripts/verify-artifacts.mjs <repoRoot> [--published]");
     console.error("       node <zw-skill>/scripts/verify-artifacts.mjs --test");
     process.exit(2);
   }
-  const { errors, count } = runOnRepo(args[0]);
+  const { errors, count } = runOnRepo(positional[0], { published });
   if (errors.length) {
     for (const e of errors) console.error(e);
     process.exit(1);
