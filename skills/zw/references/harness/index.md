@@ -1,7 +1,8 @@
 # Harness adapter
 
-Delegation is the one part of this workflow that cannot be written harness-neutral: the tool, its
-fields, and where a route comes from all differ. One adapter file per harness sits beside this one.
+Delegation is the part of this workflow that cannot be written harness-neutral: the tool, its
+fields, and where a route comes from all differ. A harness owns one more construct in the same adapter,
+the one that brings an autonomous run back, under its Wake heading. One adapter file per harness sits beside this one.
 This file is the part they share: the two roles, where a route is resolved from, and what happens
 when a harness cannot route at all.
 
@@ -29,6 +30,10 @@ not use, which is the whole point of a second opinion.
 Read the vendored file before the first spawn. It is the definition, not a paraphrase of one, and it
 opens by requiring `zw/SKILL.md` in full, which is this workflow's equivalent of the mode skill the
 upstream text names.
+
+The vendored `poteto-agent.md` also carries upstream's own `model:` line. It stays because the file is
+copied byte for byte, and it sets no route here: the adapter passes the model per child, so the key
+table above decides it.
 
 The vendored prose still speaks Cursor: it names `~/.cursor/plugins/` and its own slash commands.
 The parent hands over the absolute path to `zw/SKILL.md` in the brief, and that file stands in for

@@ -30,7 +30,6 @@ missing step, and `--test` runs its own fixtures.
 | `autopilot-full` | - | `pstack/skills/poteto-mode/playbooks/autopilot-full.md`, `poteto-mode/playbooks/autopilot-full.md` | The route stops. A queue run without that procedure is a series of one-shot PRs. |
 | `autonomous-run` | - | `pstack/skills/poteto-mode/playbooks/autonomous-run.md`, `poteto-mode/playbooks/autonomous-run.md` | The run becomes one bounded batch, and the reply names the loop procedure it could not read. |
 | `multi-phase-plan` | - | `pstack/skills/poteto-mode/playbooks/multi-phase-plan.md`, `poteto-mode/playbooks/multi-phase-plan.md` | The plan is written from the route's own shape, and the reply says the upstream checker did not run. |
-| `orchestrate` | - | `pstack/skills/poteto-mode/playbooks/orchestrate.md`, `poteto-mode/playbooks/orchestrate.md` | The programme runs as one autonomous run instead, and the reply says the programme shape was unavailable. |
 | `pause-safely` | `zw-handoff/SKILL.md` | `pstack/skills/poteto-mode/playbooks/pause-safely.md`, `poteto-mode/playbooks/pause-safely.md` | The resume note is written from the route's own checklist, and the reply says the upstream shape did not run. |
 | `session-pickup` | `zw-handoff/SKILL.md` | `pstack/skills/poteto-mode/playbooks/session-pickup.md`, `poteto-mode/playbooks/session-pickup.md` | The trail is read by this route's own steps, and the reply says the upstream pickup shape did not run. |
 | `run-log` | `zw/references/experiment-log.md` | `show-me-your-work/SKILL.md` | The run keeps no trail, and the reply says the record is missing. |
@@ -55,7 +54,7 @@ listed here is resolved to the local row before the step runs, and a name absent
 
 | Name | Here |
 |---|---|
-| `/loop` | No equivalent. The route states the wake-up gap in its reply and the user restarts the run. |
+| `/loop` | The harness adapter's Wake construct: one blocking wait on a background job for a watched event, goal or `ralph` rounds for iteration, and a stated gap when nothing can be watched. |
 | `show-me-your-work` | The run log in this skill's `references/experiment-log.md`, written with the vendored `vendor/pstack/show-me-your-work/scripts/log.sh`. |
 | `ketchup` | The `Reply:` line of the route being run. |
 | `deslop` | `zw-unslop` |

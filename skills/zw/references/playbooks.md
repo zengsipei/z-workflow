@@ -23,7 +23,6 @@ one that does not.
 | Babysit | `playbooks/babysit.md` | one change or a stack is driven to merge-ready | `pr-babysit` |
 | Autonomous run | `playbooks/autonomous-run.md` | one task is driven to a stated end with no stop for the user | `autonomous-run` |
 | Autopilot stack | `playbooks/autopilot-stack.md` | a queue is built and verified, and the operator lands it | `autopilot-full` |
-| Orchestrate | `playbooks/orchestrate.md` | a standing programme: several days, many changes, dozens of workers | `orchestrate` |
 | Multi-phase plan | `playbooks/multi-phase-plan.md` | the deliverable is the plan another session executes | `multi-phase-plan` |
 | Pause safely | `playbooks/pause-safely.md` | the user asks for a stop, explicitly | `pause-safely` |
 | Session pickup | `playbooks/session-pickup.md` | a session resumes work an earlier one left unfinished | `session-pickup` |
@@ -40,7 +39,7 @@ one that does not.
 | Refactoring | `playbooks/refactoring.md` | the upstream name for Refactor; points at it | none |
 | Shipping | `playbooks/shipping.md` | the upstream name for Ship; points at it | none |
 
-Twenty-five files cover the twenty-three shapes cursor pstack ships. Two of them, `refactoring.md` and
+Twenty-four files cover the twenty-two shapes cursor pstack ships. Two of them, `refactoring.md` and
 `shipping.md`, are pointers to the routes this set renamed, so a source that uses the upstream word
 still resolves. Each upstream shape arrives the same way: a short route that names the capability,
 resolves it, and skips it with a reason when the machine does not have it. No upstream prose is copied,
@@ -57,7 +56,7 @@ asked. A phrase that matches nothing falls back to the five task shapes.
 | autopilot this queue, full autopilot, one owner per change | `autopilot` |
 | autopilot but do not merge, stack them and I will land it | `autopilot-stack` |
 | babysit this, get it green, address the review comments, check on the change | `babysit` |
-| run this whole programme, own this migration until it lands | `orchestrate` |
+| run this whole programme, own this migration until it lands | `autonomous-run`, or `autopilot` for a queue |
 | plan this out for someone else to execute | `multi-phase-plan` |
 | pause here, stop for now | `pause-safely` |
 | pick up where the last session stopped | `session-pickup` |

@@ -87,7 +87,7 @@ Side lanes never block the spine. `zw-handoff` and `zw-retro` are leaves: nothin
 
 ## Playbook routes
 
-Twenty-five routes cross the same nodes, one file each under `skills/zw/playbooks/`, and `.agents/zw-playbooks/` layers a repo's own and the user's over them, nearest name wins. `zw` resolves the routes in effect, picks the matching one, and copies its steps into the todo list. The table below mirrors the shipped routes; `playbooks.mjs --list` is what a given repo actually runs, and `capabilities.mjs --list` is what each route's capability resolves to on this machine.
+Twenty-four routes cross the same nodes, one file each under `skills/zw/playbooks/`, and `.agents/zw-playbooks/` layers a repo's own and the user's over them, nearest name wins. `zw` resolves the routes in effect, picks the matching one, and copies its steps into the todo list. The table below mirrors the shipped routes; `playbooks.mjs --list` is what a given repo actually runs, and `capabilities.mjs --list` is what each route's capability resolves to on this machine.
 
 | Shape | Route |
 |---|---|
@@ -100,7 +100,6 @@ Twenty-five routes cross the same nodes, one file each under `skills/zw/playbook
 | Babysit | Declare the mode first; resolve the `pr-babysit` capability and follow its stop conditions for that mode; resolve the forge; work the frontier only; one batched push per round; stop at the operator's line |
 | Autonomous run | Resolve the `autonomous-run` capability; write the exit predicate first; name the wake mechanism or its gap; keep mid-run discoveries; one verified unit per iteration; a run-log row per iteration |
 | Autopilot stack | Run Autopilot with its merge step replaced: stop at verified and hand the queue over, and stack a change only where it builds on another |
-| Orchestrate | Resolve the `orchestrate` capability; fix the topology; take one unit through kickoff, owner, verifier and landing before fanning out; read diffs rather than summaries; ask only for real decisions |
 | Multi-phase plan | Skip when the change is one or two files; settle questions by prototype; one verifiable unit per section with unit, live and number evidence; name the execution route; hand back and stop |
 | Pause safely | Explicit only: stop at a boundary, take no irreversible action, one wip commit, and a resume note written off context through `zw-handoff` |
 | Session pickup | Read the prior trail as authoritative, reconstruct the state, diff done against planned, route the remainder, verify the inherited claims on the real artifact |

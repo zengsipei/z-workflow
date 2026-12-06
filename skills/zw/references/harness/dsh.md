@@ -82,6 +82,23 @@ second build does not overlap the work, it slows both: a serial suite measured a
 with a browser probe running beside it. Start the gate, then read or review, and leave anything that
 compiles or renders for after it settles.
 
+## Wake
+
+An autonomous route needs a construct that brings the run back. DSH has no `/loop` built in, so name
+one of these instead of assuming it, and only when this session mounts it:
+
+| Situation | Construct |
+|---|---|
+| One watched event: CI, a merge, a ref advancing | Start the watcher as a background job and block once on `job_output` with `wait: true`; a timeout returns too, so re-arm instead of reading it as the event |
+| The next input, or a child's finish | End the turn and let the notification wake the session; `wait_agent` blocks only when the next turn is the immediate need |
+| Same-conversation iteration to a predicate, on a user-requested unattended run | Goal rounds, which continue this agent with its context |
+| Fresh-agent iteration, on an explicit Ralph request | `ralph({ objective, maxRounds })`, which returns on a worker report of `complete` or `blocked`, or at the round cap |
+| A time-based heartbeat with no event to watch | None. State the gap in the reply and let the user restart the run |
+
+A `complete` report is a claim, not a proof, so verify the predicate in the workspace before accepting
+it. Each round sees the objective and the previous handoff only, so the objective carries the exit
+predicate and the workspace carries the trail.
+
 ## Isolation
 
 DSH has no isolation field: children share the parent's working directory. When workers must not

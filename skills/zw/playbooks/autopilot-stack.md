@@ -16,5 +16,7 @@ operator lands them.
    verifier that is not the author, and a run-log row per head. Done when none of those is dropped to
    save a step.
 
+5. Open each item with `opening-a-pr` at its verified head, before the handoff to the operator. Done when each open item names its own head.
+
 Reply: each item with its verdict and its base, what is ready to land, what merged is replaced by what
 is ready, the grant, the exit predicate, and every skipped step with its reason.

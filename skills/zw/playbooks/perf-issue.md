@@ -18,5 +18,7 @@ Recommended when one number is wrong and the fix has to be tied to a measurement
 6. Cite the measurement where the change lands, and hand a sustained loop to `hillclimb` instead of
    repeating this route. Done when the reply carries the number.
 
+7. Open the change with `opening-a-pr`, carrying the before and after numbers as its evidence. Done when the change is open for review.
+
 Reply: the baseline number, the post-fix number, the delta, the artifact path, and every skipped step
 with its reason.

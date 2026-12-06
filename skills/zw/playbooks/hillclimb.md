@@ -26,5 +26,7 @@ fix or a perf issue, not this route.
 7. Borrow only the wake mechanism from `autonomous-run` for an unattended run, never its stop rule.
    Done when the run stops on this route's predicate.
 
+8. Open the change with `opening-a-pr` for each accepted attempt. Done when the change is open for review.
+
 Reply: the metric, the predicate and whether it holds, the baseline, the attempts with their verdicts,
 what was kept and reverted, the log path, and every skipped step with its reason.

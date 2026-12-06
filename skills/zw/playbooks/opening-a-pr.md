@@ -9,9 +9,11 @@ Recommended at the end of any route that lands work, and invoked as the last ste
    say which. Done when the base is named.
 3. Make the change one verifiable unit: the code, its tests, and the evidence the route gathered. Done
    when the diff holds nothing else.
-4. Open the change against the forge the repo records, with a body that opens on why, states what
-   changed, and cites the evidence rather than asserting it. Done when the change is open with that
-   body.
+4. Open the change against the forge the repo records. Title it `type(scope): subject` on a symbol
+   the change really moves, and keep the body under 40 lines under these headings in order, dropping
+   the ones that are empty: `## Why`, `## What changed`, `## Scope`, `## Tradeoffs`,
+   `## Blast Radius`, `## Verification`. Cite the evidence the route gathered rather than asserting
+   it. Done when the change is open with that body.
 5. Report the head you pushed, because a verdict covers one head and a later push needs a new one. Done
    when the head is in the reply.
 6. Hand the change to the route that owns it next: `babysit` to drive it to merge-ready, `ship` to land

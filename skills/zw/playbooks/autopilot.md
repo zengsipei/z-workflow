@@ -29,5 +29,7 @@ resolution, the grant, and the exit predicate.
    because the point of the log is that a replaced owner can pick the work up. Done when the log holds
    one row per item per head.
 
+8. Open each item with `opening-a-pr` at the head its verifier ran on. Done when every item that landed a push is open with its own head.
+
 Reply: the resolved layer and the grant, the exit predicate and whether it holds, what merged with the
 verification that allowed it, what is still open, and which steps were skipped with their reasons.

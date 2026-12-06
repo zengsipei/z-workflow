@@ -10,5 +10,6 @@ Route key: `refactor`. Every delegated leg of this run resolves through `../refe
 4. Cut `zw-to-tickets` as expand-contract slices.
 5. Delegate with `zw-implement`.
 6. Drive that route again, on the same surface, and show the behaviour is the one it drove at step 1. The `verify-<app>` skill is driven here, not generated again. Name the metric gate when you run `zw-code-review`, and report the three numbers measured against the before values from step 1.
+7. Open the change with `opening-a-pr`. Done when the change is open for review.
 
 Reply: the shape before and after, the throughput checkpoints, the metric gate before and after, what proves the behaviour did not change, and what is left.

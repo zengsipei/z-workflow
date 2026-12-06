@@ -7,9 +7,12 @@ Recommended when one task is driven to a stated end with no stop for the user al
    say in the reply that the loop procedure was not available. Done when the layer that won is named.
 2. Write the exit condition as a checkable predicate before the first iteration: a repro fixed, tests
    green, a pixel difference at zero. Done when a reader can check it without asking what was meant.
-3. Name the wake mechanism, or the gap. A watched event gets one wait; a time-based wait has no
-   equivalent here, so the reply states the gap and the user restarts the run. A sleep loop is never the
-   mechanism. Done when the reply says which of the two applies.
+3. Name the wake mechanism, or the gap. A watched event (CI, a merge, a ref advancing) gets one
+   blocking wait on a background job; iteration to the predicate gets the harness's continuation loop,
+   this conversation kept or fresh agents per the adapter. The construct comes from the harness adapter:
+   `../references/harness/index.md`. A time-based heartbeat has no equivalent here, so the reply states
+   the gap and the user restarts the run. A sleep loop is never the mechanism. Done when the reply names
+   the construct and the event it waits on, or the gap it declared.
 4. A mid-run discovery that supports the goal is yours: fix it, in its own change, rather than parking it
    or wrapping it in a question. Surface only an irreversible action, a product call no run can settle,
    and a real dead end. Done when nothing reversible was parked for the user.

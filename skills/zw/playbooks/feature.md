@@ -12,5 +12,6 @@ Route key: `feature`. Every delegated leg of this run resolves through `../refer
 6. Verify on the matching surface: drive the new behaviour through the route step 1 settled, the repo's own `verify-<app>` skill or the script that stands in for it, and keep the evidence it captures. That skill is driven here, not generated again. A run on a different surface, or one that ends INCONCLUSIVE, is not a pass: say so.
 7. Write `zw-write-notes-like-deepseek` when the change was non-trivial.
 8. Finish with `zw-code-review`.
+9. Open the change with `opening-a-pr`. Done when the change is open for review.
 
 Reply: what changed, what you chose and why, the throughput checkpoints, what you verified, and what is still open. Tables for design alternatives.

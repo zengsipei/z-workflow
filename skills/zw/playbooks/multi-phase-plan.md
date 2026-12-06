@@ -16,8 +16,7 @@ audits from evidence.
    the live box on the real surface, and the number that would fail. A verification block opens by
    stating that tests alone are not verification. Done when every section carries all three.
 5. Name the execution route inside the document: `autopilot` when the run may land its own work,
-   `babysit` when the operator lands it, `orchestrate` for a standing programme. Done when a reader
-   knows which route runs the plan.
+   and `babysit` when the operator lands it. Done when a reader knows which route runs the plan.
 6. Run the checkers the plan names and fix every line they print. Then hand back with the plan's path
    and their output, and stop: execution starts on the operator's explicit go. Done when nothing was
    implemented.

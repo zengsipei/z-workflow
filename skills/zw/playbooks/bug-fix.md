@@ -10,5 +10,6 @@ Route key: `bug-fix`. Every delegated leg of this run resolves through `../refer
 4. Fix it directly, by default. Hand to `zw-implement` when the fix spans tickets or needs fan-out, because a repo-local fix is not what that skill is for.
 5. Re-run the same surface, with the original failure in view. The full suite is the last step of the run, once scope is frozen; start it in the background and review while it runs.
 6. Write `zw-write-notes-like-deepseek` when the cause was not obvious.
+7. Open the change with `opening-a-pr`. Done when the change is open for review.
 
 Reply: what was broken, the root cause, the fix, and how you verified it. Paste the failing-then-passing run verbatim.

@@ -18,5 +18,7 @@ proven by image difference rather than by eye.
 5. Where a difference will not reach zero, the reply says which pixels remain and why, instead of
    reporting parity. Done when no component is reported equal without a zero difference.
 
+6. Open the change with `opening-a-pr`, with the zero-difference result as its evidence. Done when the change is open for review.
+
 Reply: the components migrated, each one's diff result, the baseline path, what remains, and every
 skipped step with its reason.
