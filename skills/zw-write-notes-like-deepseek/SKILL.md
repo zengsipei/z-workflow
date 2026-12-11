@@ -19,7 +19,8 @@ A change is non-trivial: it changes behavior, architecture, a cross-file contrac
 4. Write the note under its lifecycle and class path using the header block and section order in vendor/write-notes-like-deepseek/references/note-format.md. Record only alternatives actually weighed, each with its strongest case first and then why it lost.
 5. When a proposed note lands in the same change, move it to implemented, keep the date, rewrite the proposal as a present-tense Decision, and fold acceptance criteria and risks into Consequences.
 6. Run the vendored tree and format checkers from the target repo root, using the absolute skill paths in Harness. Fix every failure before finishing.
-7. When a note moves to archived, use the vendored archive command and seal the archive with the absolute skill paths in Harness.
+7. Before a note moves to archived, normalize its line endings with `scripts/normalize-note-eol.mjs` from the target repo root, using the absolute skill path in Harness. The vendored archive script matches the status line byte for byte and refuses a CRLF note that the format checker itself accepts.
+8. When a note moves to archived, use the vendored archive command and seal the archive with the absolute skill paths in Harness.
 
 ## Artifacts
 
@@ -34,13 +35,13 @@ One note per decision at <repo>/.agents/notes/{proposed,implemented,rejected,arc
 
 ## Harness
 
-Run the vendored checkers with `npx tsx` from the target repo root. Replace `<skill-dir>` with the absolute directory containing this installed SKILL.md.
+Run the vendored checkers with `npx --yes tsx` from the target repo root. Replace `<skill-dir>` with the absolute directory containing this installed SKILL.md. The `--yes` keeps `npx` from stopping on an install prompt in a shell with no terminal, which is the retry loop this gate used to cost.
 Keep the target repo as the working directory. The checkers inspect its notes. Their absolute script paths point at the installed skill.
 
 ```bash
-npx tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/verify-agent-note-tree.ts"
-npx tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/verify-agent-note-format.ts"
-npx tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/verify-archived-agent-notes.ts"
+npx --yes tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/verify-agent-note-tree.ts"
+npx --yes tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/verify-agent-note-format.ts"
+npx --yes tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/verify-archived-agent-notes.ts"
 ```
 
 - DSH: run them through the Bash tool.
@@ -50,10 +51,12 @@ npx tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/verify-archived-ag
 Move a note and seal the archive from the same target repo root:
 
 ```bash
-npx tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/archive-agent-note.ts" <note-path>
-npx tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/verify-archived-agent-notes.ts" --write
+node "<skill-dir>/scripts/normalize-note-eol.mjs" <note-path>
+npx --yes tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/archive-agent-note.ts" <note-path>
+npx --yes tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/verify-archived-agent-notes.ts" --write
 ```
 
 ## Provenance
 
 - Upstream: `czm15053/write-notes-like-deepseek` at commit `72573a5b179de7798bbb7c4aeacdc0df6bf62439`, path `skills/write-notes-like-deepseek`. Vendored verbatim: the rules, checkers, templates and board are the upstream skill itself, and only this body is written here.
+- Changed: this skill ships `scripts/normalize-note-eol.mjs`, because the archived script matches the status line byte for byte and refuses a CRLF note the format checker accepts. A file under `vendor/` is never edited here, so the normalization lands beside it until upstream does the same.

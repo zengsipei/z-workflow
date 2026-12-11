@@ -13,7 +13,8 @@ npx skills add zengsipei/z-workflow
 Add `-g` for every project on the machine, or `-a claude-code` to target one harness. The install
 copies each skill directory whole, so `references/` and `scripts/` arrive with the skill that names
 them. The artifact and install checkers are plain Node ESM with no dependencies; the vendored notes
-checkers are TypeScript and run through `npx tsx`, which fetches tsx on first use.
+checkers are TypeScript and run through `npx --yes tsx`, which fetches tsx on first use without stopping
+on a prompt.
 
 Then start a task by loading the `zw` skill. It restates the goal, picks a playbook, and runs the
 spine.

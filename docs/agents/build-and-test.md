@@ -22,13 +22,13 @@ The script runs these steps in order and stops at the first failure, naming the 
 1. The seven self-tests: `verify-install.mjs`, `verify-artifacts.mjs`, `playbooks.mjs`, `role-route.mjs`, `zw-how`'s `coverage.mjs`, `scripts/upstream-drift.mjs` and `scripts/verify-authoring.mjs`, each with `--test`.
 2. The install check on `skills/` with `--all`, which is this repo's own gate, the authoring check on every skill, and the offline check of every `- Upstream:` line.
 3. The artifact check on this repo.
-4. The three vendored notes checkers under `skills/zw-write-notes-like-deepseek/vendor/write-notes-like-deepseek/scripts/`, `verify-agent-note-tree.ts`, `verify-agent-note-format.ts` and `verify-archived-agent-notes.ts`, through `npx tsx`.
+4. The three vendored notes checkers under `skills/zw-write-notes-like-deepseek/vendor/write-notes-like-deepseek/scripts/`, `verify-agent-note-tree.ts`, `verify-agent-note-format.ts` and `verify-archived-agent-notes.ts`, through `npx --yes tsx`.
 5. The installer's syntax check, its self-test under temporary home directories, and its dry run.
 
 CI runs the same script on every push to `main` and on every pull request, from `.github/workflows/gate.yml`.
 The script is the list. Add a check there, and both a local run and CI pick it up.
 
-The notes checkers retain upstream's TypeScript runtime. `npx tsx` needs network access on an uncached first run.
+The notes checkers retain upstream's TypeScript runtime. `npx --yes tsx` needs network access on an uncached first run, and the `--yes` is what keeps a shell with no terminal from stopping on the install prompt.
 A run on this machine takes well under a minute with tsx cached.
 The installer dry run reports destinations without replacing links. Run from a worktree, it reports every installed link as pointing at another checkout and changes nothing, which is the intended answer: the installed links belong to the main checkout.
 

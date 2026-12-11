@@ -84,6 +84,11 @@ a cap: a brief may name a different effort for one leg and the resolution order 
 | DSH | `dsh.md` | `subagent` | the key table |
 | Claude Code | `claude-code.md` | `Agent` | the key table |
 | Codex | [codex.md](codex.md) | `spawn_agent` when exposed | the user-authorized key table |
+| agyt | [agyt.md](agyt.md) | none: the tunnel disables delegation | none: no child to route |
+
+`agyt` is a profile rather than a harness. AGY started through `codex-tunnel` has no delegation and
+a workspace on the far side of SSH, so a fresh session, not a second pass, is what stands in for an
+independent leg. A native AGY session keeps its own subagent tools, and this file does not bind it.
 
 ## Degradation
 
@@ -92,10 +97,15 @@ A missing capability degrades best-effort work, not a route the user required.
 - No key table, or no line for the key: the workflow supplies no override.
 - A route the session does not authorize: report the limitation and follow the harness adapter's
   fallback rule.
-- No subagents: run best-effort legs sequentially on the main thread and report the fallback.
-  Follow the harness adapter before substituting for a required route.
-- An independent check needs a child that did not write the code. When the harness cannot give a
-  fresh one, the reply says the check was not independent rather than presenting it as one.
+- No subagents: run best-effort legs sequentially on the main thread and report the fallback. This
+  covers the legs whose output this context can produce at all. Follow the harness adapter before
+  substituting for a required route.
+- A leg whose result only means something from a context that did not write the code, such as
+  `review-standards`, `review-spec` or `independent-verifier`, has no sequential substitute: run on
+  the main thread it reports what the writer already believed, so the main thread is not an
+  acceptable substitute for it. Either a fresh context runs it under the harness adapter's rule, or
+  the reply reports the leg as INCONCLUSIVE and the change stays unverified. A same-context pass is
+  never reported as independent.
 
 ## Pointing here
 
