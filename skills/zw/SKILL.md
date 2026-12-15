@@ -68,6 +68,7 @@ Rigor scales with the risk rather than with the effort: a one-way door or a wide
 - DSH: the adapter is `references/harness/dsh.md`, the key table is resolved by `scripts/role-route.mjs`, and a table with no section for this harness gets one at the first delegation; questions go through the native question tool.
 - Claude Code: the adapter is `references/harness/claude-code.md`, with the same resolver and the same first-use setup; questions go through AskUserQuestion.
 - Codex: before each delegated leg, follow `references/harness/codex.md` to resolve its key and pass the user-configured route to the native spawn tool, or fall back when unavailable.
+- agy: the adapter is `references/harness/agy.md`: a native Antigravity session delegates with `invoke_subagent` through the key table's `agy` section, initialized at the first delegation, and questions go through `ask_question` when mounted, otherwise inline.
 - agyt: AGY reached through `codex-tunnel` has delegation disabled and a workspace on the far side of SSH, so the adapter is `references/harness/agyt.md`: best-effort legs run on the main thread, an independent review is a fresh session at a milestone the run names, and a change whose review never ran that way is reported INCONCLUSIVE.
 
 ## Provenance

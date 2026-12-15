@@ -55,6 +55,7 @@ None of its own. The real artifact is the text, edited in place, or the reply it
 - DSH: the pass needs no tool of its own; a long document can be marked by a child on the `prose` key through `../zw/references/harness/index.md`, and the child reports marks instead of editing.
 - Claude Code: the same rules, with the Task tool in place of a subagent call.
 - Codex: when delegating the long-document pass, use the `prose` key and a report-only brief through `../zw/references/harness/codex.md`.
+- agy: when delegating the long-document pass, use the `prose` key and a report-only brief through `../zw/references/harness/agy.md`.
 
 ## Provenance
 

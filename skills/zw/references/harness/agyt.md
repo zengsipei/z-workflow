@@ -1,9 +1,10 @@
 # agyt adapter
 
 agyt is AGY started by `codex-tunnel` against a remote workspace. The tunnel host disables the subagent
-tools and the desktop surfaces a native AGY session keeps, so this file governs that profile only: a
-native AGY session has `invoke_subagent`, `define_subagent` and `swarm`, and nothing here applies to
-it. The portable part of delegation is in `index.md`; what follows is only what the tunnel changes.
+tools and the desktop surfaces a native AGY session keeps, so this file governs that profile only. A
+native AGY session has `invoke_subagent`, `define_subagent` and `swarm` and is governed by
+[agy.md](agy.md); nothing here applies to it. The portable part of delegation is in `index.md`; what
+follows is only what the tunnel changes.
 
 ## No delegation
 

@@ -20,8 +20,8 @@ comment-sicko: inherit
 ```
 
 - One optional `budget: <effort>` line at the top, which supplies the effort a route line leaves out.
-- One section per harness, opened by `## <harness>`: `dsh`, `claude-code`, or `codex`. Nothing follows the
-  name: a header with a note after it fails `--check`, and the lines under it join no section.
+- One section per harness, opened by `## <harness>`: `dsh`, `claude-code`, `codex`, or `agy`. Nothing
+  follows the name: a header with a note after it fails `--check`, and the lines under it join no section.
 - One line per key: `<key>: <provider> <model> [effort]`, or `inherit`. A comma between routes makes
   a panel, and `--route-index` picks from it.
 - A role with no line supplies no override, and neither does an absent harness section. Blank lines
@@ -33,14 +33,22 @@ comment-sicko: inherit
   followed by a model alias the delegation tool lists and an effort from its ladder:
   `how-explorer: alias sonnet low`. `--check` refuses any other provider in that section. The
   `claude-code.md` adapter beside this file has the reasoning.
-- Write `default` in the effort slot, in any section, to use the selected model without passing an
-  effort or applying the global `budget:`. This is a table value, not a spawn argument.
+- Write `default` in the effort slot, in any section that has one, to use the selected model without
+  passing an effort or applying the global `budget:`. This is a table value, not a spawn argument.
+  An `agy` line has no effort slot, so `default` has no place there.
 - Codex has no provider field either. Write the fixed word `model` followed by the full id from the
   session: `review-spec: model <id> [effort]`. Replace the placeholders before running `--check`.
   Configuring a non-`inherit` line in your table opts that workload into automatic selection when
   the live spawn tool permits it. Use `inherit` to opt a workload out. See the [Codex adapter](codex.md).
   A legacy Codex line with a provider fails `--check` and Codex lookups without blocking other
   harnesses. Replace the provider with `model`; do not shorten the model id.
+- AGY has no provider field and no effort field. Write the fixed word `tier` followed by one of the
+  four model tiers `invoke_subagent` accepts: `inherit`, `flash_lite`, `flash`, or `pro`:
+  `how-explorer: tier flash_lite`. `--check` refuses any other provider, a tier outside the four,
+  and a third token, and the global `budget:` never applies to an `agy` line. `feature: inherit` and
+  `feature: tier inherit` both leave the child on the session model. A tier is not a model family,
+  so an `independent-verifier` line picks a different tier and the reply says the family is
+  unconfirmed. See the [AGY adapter](agy.md).
 
 ## Resolve one
 
@@ -76,8 +84,10 @@ trigger it. The user can also ask for it directly; the steps are the same.
    rather than inventing ability, family or price from an id. Size the efforts by the
    [ladder rules](index.md#tiers-within-a-key), starting from the user's budget. Give every model
    route an explicit supported effort, or `default` when the effort is unsupported or unconfirmed.
-   Leave an unresolved key out, and leave `budget:` alone. Propose an `independent-verifier` route
-   only from a family known to differ from the writer's, and say so when that cannot be confirmed.
+   An `agy` line has no effort slot, so write its tier alone. Leave an unresolved key out, and
+   leave `budget:` alone. Propose an `independent-verifier` route only from a family known to differ
+   from the writer's, and say so when that cannot be confirmed. For `agy`, whose tiers are not
+   families, pick a different tier and say in the reply that the family is unconfirmed.
 3. Form the one section in the format above and pass it on stdin to
    `node <zw-skill>/scripts/role-route.mjs --preview --harness <name>`. If it reports an existing
    section, resolve the key again and propose nothing. Otherwise show the routes and ask once
@@ -99,7 +109,8 @@ To write or change routes by hand instead:
 1. Ask the harness which routes it authorizes. In DSH that is `list_subagent_models`: no argument
    lists providers, a provider lists models, and a model lists the reasoning efforts it declares. In
    Claude Code it is the delegation tool's own schema, which lists the model aliases and the efforts.
-   For Codex, use the spawn tool's description or the model catalog it names in this session.
+   For Codex, use the spawn tool's description or the model catalog it names in this session. For
+   AGY it is the `invoke_subagent` schema, which lists the four model tiers and no effort.
 2. Choose one route per key you actually use, reading the Keys table in `index.md` for what each key
    answers. The five playbook keys are the floor; add a sub-workload key when one leg deserves a
    different route, and keep `independent-verifier` off the writer's family.

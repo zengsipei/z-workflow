@@ -51,6 +51,7 @@ Edit only the verification skill's own directory: its SKILL.md, features, and an
 - DSH: source wave workers are `verify-driver` children through `../zw/references/harness/index.md`; questions go through the native question tool.
 - Claude Code: workers through Task; questions through AskUserQuestion.
 - Codex: delegate the source wave on `verify-driver` through `../zw/references/harness/codex.md`.
+- agy: delegate the source wave on `verify-driver` through `../zw/references/harness/agy.md`; questions go through `ask_question` when mounted, otherwise inline.
 
 ## Provenance
 

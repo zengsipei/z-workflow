@@ -75,7 +75,8 @@ for the leg unchanged.
 - A faster lane is a different key or a model field, never a mutated id.
 
 A `budget:` line in the same file is the effort a route line leaves out. It is a starting level, not
-a cap: a brief may name a different effort for one leg and the resolution order above honours it.
+a cap: a brief may name a different effort for one leg and the resolution order above honours it. A
+section whose harness has no effort field, such as `agy`, takes no budget value.
 
 ## Adapters
 
@@ -84,11 +85,13 @@ a cap: a brief may name a different effort for one leg and the resolution order 
 | DSH | `dsh.md` | `subagent` | the key table |
 | Claude Code | `claude-code.md` | `Agent` | the key table |
 | Codex | [codex.md](codex.md) | `spawn_agent` when exposed | the user-authorized key table |
+| agy | [agy.md](agy.md) | `invoke_subagent` | the key table |
 | agyt | [agyt.md](agyt.md) | none: the tunnel disables delegation | none: no child to route |
 
-`agyt` is a profile rather than a harness. AGY started through `codex-tunnel` has no delegation and
-a workspace on the far side of SSH, so a fresh session, not a second pass, is what stands in for an
-independent leg. A native AGY session keeps its own subagent tools, and this file does not bind it.
+Native AGY is a harness and uses `agy.md`: a session that exposes `invoke_subagent`,
+`define_subagent` and `swarm` delegates through them. `agyt` is a profile rather than a harness. AGY
+started through `codex-tunnel` has no delegation and a workspace on the far side of SSH, so a fresh
+session, not a second pass, is what stands in for an independent leg.
 
 ## Degradation
 

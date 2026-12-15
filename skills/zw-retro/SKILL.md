@@ -35,6 +35,7 @@ The user asks for a retrospective on a session, or asks what to change so a mist
 - DSH: ask with the native question tool when the user has not named a session; read session logs from this machine.
 - Claude Code: same, with AskUserQuestion.
 - Codex: ask through the available input tool or inline when the user has not named a session.
+- agy: ask through `ask_question` when mounted, otherwise inline, when the user has not named a session; read session logs from this machine.
 
 ## Provenance
 

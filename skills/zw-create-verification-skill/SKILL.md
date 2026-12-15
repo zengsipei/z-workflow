@@ -43,6 +43,7 @@ The user asks for a way to verify a repo, says "make a control skill for this re
 - DSH: browser and terminal tools are available natively; generating a skill needs no per-role routing; questions go through the native question tool.
 - Claude Code: same generation; browser work through available tools; questions through AskUserQuestion.
 - Codex: drive the proof with the available surface tools. For the interview, follow the question rule in `../zw/references/harness/codex.md`.
+- agy: same generation; drive the proof with the session's available surface tools; questions go through `ask_question` when mounted, otherwise inline.
 
 ## Provenance
 

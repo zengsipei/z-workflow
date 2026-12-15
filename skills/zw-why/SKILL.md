@@ -55,6 +55,7 @@ None committed. The read is the artifact, in the reply. Keep it as a note throug
 - DSH: investigators run through `../zw/references/harness/index.md`, one `why-investigator` per source and one `why-synthesizer` for the synthesis. Git and the repo's forge CLI run in bash; this session's own history is read with the session search tools.
 - Claude Code: the same fan-out with Task.
 - Codex: delegate the source reads and synthesis through `../zw/references/harness/codex.md` with the same keys; search a single source inline.
+- agy: delegate the source reads and synthesis through `../zw/references/harness/agy.md` with the same keys; search a single source inline.
 
 ## Provenance
 

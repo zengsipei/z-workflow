@@ -36,6 +36,7 @@ One handoff document in the OS temporary directory, outside the workspace.
 - DSH: the temporary directory is $TMPDIR or /tmp.
 - Claude Code: same locations.
 - Codex: same locations; on Windows use %TEMP%.
+- agy: same locations; on Windows use %TEMP%.
 
 ## Provenance
 

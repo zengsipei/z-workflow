@@ -33,7 +33,7 @@ A run on this machine takes well under a minute with tsx cached.
 The installer dry run reports destinations without replacing links. Run from a worktree, it reports every installed link as pointing at another checkout and changes nothing, which is the intended answer: the installed links belong to the main checkout.
 
 Also verify a temporary installation made of skill symlinks when changing skill discovery or resource resolution.
-An install check proves packaging and integrity. It does not prove a complete DSH or Claude Code task run.
+An install check proves packaging and integrity. It does not prove a complete DSH, Claude Code, Codex or AGY task run.
 
 ## Rule to enforcer
 
@@ -45,7 +45,7 @@ One row per mechanical rule this repo keeps, with what enforces it. A rule that 
 | Frontmatter stays in the portable subset, and Codex policy matches the invocation mode | `verify-install.mjs` | the gate |
 | Every named resource ships, and every shipped file is named by an installed document | `verify-install.mjs` | the gate |
 | A skill directory may be a symlink and an empty skills root is valid, while a broken skill link fails the check | `verify-install.mjs` | the gate |
-| A skill body has its title, its sections in order and a Harness section with three cases, stays under 120 lines, keeps CLI flags out of `## Steps`, and has no em dash | `scripts/verify-authoring.mjs` | the gate |
+| A skill body has its title, its sections in order and a Harness section with one case per harness (DSH, Claude Code, Codex, AGY), stays under 120 lines, keeps CLI flags out of `## Steps`, and has no em dash | `scripts/verify-authoring.mjs` | the gate |
 | A model-invoked description starts "Use when", and a human-invoked one does not | `scripts/verify-authoring.mjs` | the gate |
 | Every skill records its source as an `- Upstream:` line in the fixed form, or says none | `scripts/upstream-drift.mjs --records` | the gate |
 | A vendored file matches its `VENDOR.md` hash, and an omitted file is absent | `verify-install.mjs` | the gate |

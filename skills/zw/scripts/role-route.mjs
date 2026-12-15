@@ -16,7 +16,8 @@
  * One namespace holds every key a step can name: the five playbooks, the
  * sub-workloads a skill fans out to, and the agent types. A key resolves to one
  * or more routes (a panel) plus a reasoning effort; a `budget:` line supplies
- * the effort a route leaves out.
+ * the effort a route leaves out. An `agy` route has no effort slot, so no
+ * budget reaches it.
  *
  * --shift moves the route's effort along the ladder the harness printed in
  * --efforts, which is how the spawner tiers one job harder or easier than its
@@ -52,12 +53,15 @@ const KEYS = [
   "comment-sicko",
   "independent-verifier",
 ];
-const HARNESSES = ["dsh", "claude-code", "codex"];
+const HARNESSES = ["dsh", "claude-code", "codex", "agy"];
 const DEFAULT_HARNESS = "dsh";
 const DEFAULT_FILE = join(homedir(), ".agents", "zw-roles.md");
 const INHERIT_WORDS = new Set(["inherit", "inherit-parent", "auto"]);
 const SKIPPED = Symbol("a section whose header was rejected");
-const FIXED_PROVIDER = { "claude-code": "alias", codex: "model" };
+const FIXED_PROVIDER = { "claude-code": "alias", codex: "model", agy: "tier" };
+const FIXED_PLACEHOLDER = { "claude-code": "alias <model>", codex: "model <model>", agy: "tier <tier>" };
+const AGY_TIERS = new Set(["inherit", "flash_lite", "flash", "pro"]);
+const NO_EFFORT_HARNESSES = new Set(["agy"]);
 
 function template(harness) {
   return [
@@ -70,6 +74,8 @@ function template(harness) {
     "# A claude-code route has no provider: write the fixed word alias in its place,",
     "# as in: alias sonnet low.",
     "# A codex route uses the fixed word model, then an exact id from the session.",
+    "# An agy route uses the fixed word tier, then one of inherit, flash_lite, flash or pro;",
+    "# an agy line takes no effort and the budget never applies to it.",
     "# The effort word default omits the effort even with a budget.",
     "# A configured Codex route opts that workload into automatic selection, not delegation.",
     "#",
@@ -77,8 +83,7 @@ function template(harness) {
     "#   node <zw-skill>/scripts/role-route.mjs <key> --harness <name>",
     "# and validate this file with --check.",
     "",
-    "budget: high",
-    "",
+    ...(NO_EFFORT_HARNESSES.has(harness) ? [] : ["budget: high", ""]),
     "## " + harness,
     "",
     ...KEYS.map((key) => key + ": inherit"),
@@ -187,10 +192,22 @@ function parseRoles(text) {
     if (stray) {
       errors.push({
         line: at,
-        message: 'a ' + current + ' route names no provider; write "' + fixed + ' <model>" instead of "' + stray.provider + ' ' + stray.model + '"',
+        message: (current === "agy" ? "an " : "a ") + current + ' route names no provider; write "' + FIXED_PLACEHOLDER[current] + '" instead of "' + stray.provider + ' ' + stray.model + '"',
         blockingHarness: current === "codex" ? current : undefined,
       });
       return;
+    }
+    if (current === "agy") {
+      const unknownTier = routes.find((route) => !route.inherit && !AGY_TIERS.has(route.model));
+      if (unknownTier) {
+        errors.push({ line: at, message: 'an agy route names one of inherit, flash_lite, flash, pro, not "' + unknownTier.model + '"' });
+        return;
+      }
+      const effort = routes.find((route) => !route.inherit && route.reasoningEffort !== undefined);
+      if (effort) {
+        errors.push({ line: at, message: 'an agy route takes no effort; write "tier <tier>"' });
+        return;
+      }
     }
     const section = sections.get(current);
     if (section.has(key)) {
@@ -217,9 +234,11 @@ function resolveRoute(sections, key, harness, file, routeIndex = 0, budget = nul
   const routes = entry.routes.map((route) => ({
     provider: route.provider,
     model: route.model,
-    reasoningEffort: route.reasoningEffort === "default"
+    reasoningEffort: NO_EFFORT_HARNESSES.has(harness)
       ? undefined
-      : route.reasoningEffort ?? (budget === null ? undefined : budget),
+      : route.reasoningEffort === "default"
+        ? undefined
+        : route.reasoningEffort ?? (budget === null ? undefined : budget),
   }));
   return {
     key,
@@ -271,11 +290,15 @@ function prepareSection(file, section, harness) {
     throw new Error(parsed.errors.map(({ line, message }) => "proposal:" + line + ": " + message).join("\n"));
   }
   if (parsed.sections.size !== 1 || !parsed.sections.has(harness) || parsed.budget !== null) {
-    throw new Error("proposal must contain only a " + harness + " section, without a budget");
+    throw new Error("proposal must contain only " + (harness === "agy" ? "an " : "a ") + harness + " section, without a budget");
   }
   const routes = [...parsed.sections.get(harness).values()].flatMap((entry) => entry.routes).filter((route) => !route.inherit);
-  if (!routes.length || routes.some((route) => !route.reasoningEffort)) {
-    throw new Error("proposal needs at least one model route and an effort or default for every model route");
+  const needsEffort = !NO_EFFORT_HARNESSES.has(harness);
+  const modelRoutes = needsEffort ? routes : routes.filter((route) => route.model !== "inherit");
+  if (!modelRoutes.length || (needsEffort && modelRoutes.some((route) => !route.reasoningEffort))) {
+    throw new Error(needsEffort
+      ? "proposal needs at least one model route and an effort or default for every model route"
+      : "proposal needs at least one model route");
   }
   const previous = contents?.toString("utf8") ?? "";
   const newline = previous.match(/\r\n|\n|\r/)?.[0] ?? "\n";
@@ -432,6 +455,22 @@ function selfTest() {
   check("a missing file inherits", resolveRoute(new Map(), "feature", "dsh", "/nowhere").inherit === true);
   check("an auto line inherits", parseRoles("## dsh\nship: auto\n").sections.get("dsh").get("ship").routes[0].inherit === true);
 
+  const agyTable = parseRoles("budget: high\n\n## agy\nhow-explorer: tier flash_lite\nreview-standards: tier pro, tier flash\ncomment-sicko: tier inherit\nfeature: inherit\n");
+  check("an agy section parses clean", agyTable.errors.length === 0);
+  const agyRoute = resolveRoute(agyTable.sections, "how-explorer", "agy", "fixture", 0, agyTable.budget);
+  check("an agy route keeps its tier, its placeholder provider word, and drops the budget", agyRoute.provider === "tier" && agyRoute.model === "flash_lite" && agyRoute.reasoningEffort === undefined);
+  const agyPanel = resolveRoute(agyTable.sections, "review-standards", "agy", "fixture", 1, agyTable.budget);
+  check("an agy panel picks one tier and carries no effort", agyPanel.routes.length === 2 && agyPanel.model === "flash" && agyPanel.reasoningEffort === undefined);
+  check("an agy inherit line inherits", resolveRoute(agyTable.sections, "feature", "agy", "fixture").inherit === true);
+  const agyInheritTier = resolveRoute(agyTable.sections, "comment-sicko", "agy", "fixture");
+  check("tier inherit is a model route, not the inherit word", agyInheritTier.inherit === false && agyInheritTier.model === "inherit" && agyInheritTier.provider === "tier");
+  const agyShift = shiftRoute(agyRoute, 1, ["low", "high"]);
+  check("a shift on an agy route is a documented no-op", agyShift.reasoningEffort === undefined && /no effort/.test(agyShift.note));
+  const agyBroken = parseRoles("## agy\nhow-explorer: alias flash_lite\nreview-standards: tier turbo\nfeature: tier pro high\n");
+  check("an agy route with another provider is reported", agyBroken.errors.some((e) => e.line === 2 && /^an agy route names no provider; write "tier <tier>" instead of "alias flash_lite"$/.test(e.message)));
+  check("an agy route with a tier outside the four is reported", agyBroken.errors.some((e) => e.line === 3 && /^an agy route names one of inherit, flash_lite, flash, pro, not "turbo"$/.test(e.message)));
+  check("an agy route with an effort is reported", agyBroken.errors.some((e) => e.line === 4 && /^an agy route takes no effort; write "tier <tier>"$/.test(e.message)));
+
   const bad = [
     "prose: a b c",
     "## nonsense",
@@ -509,6 +548,8 @@ function selfTest() {
   check("a Codex panel keeps the full model id and selected effort", selected.model === "gateway/judge" && selected.reasoningEffort === "high" && selected.routes[0].reasoningEffort === undefined);
   check("--init writes the file", run("--init", "--harness", "claude-code", "--file", made).status === 0);
   check("--init writes the section it was asked for", /^## claude-code$/m.test(readFileSync(made, "utf8")) && !/^## dsh$/m.test(readFileSync(made, "utf8")));
+  const agyInit = join(tmp, "made-agy.md");
+  check("--init for agy writes an agy section that checks clean and carries no budget", run("--init", "--harness", "agy", "--file", agyInit).status === 0 && /^## agy$/m.test(readFileSync(agyInit, "utf8")) && !/^budget:/m.test(readFileSync(agyInit, "utf8")) && run("--check", "--file", agyInit).status === 0);
   check("the file --init wrote passes --check", run("--check", "--file", made).status === 0);
   const setupFile = join(tmp, "bootstrap", "routes.md");
   const proposal = "## codex\nhow-explorer: model catalog/reader default\nreview-spec: model catalog/judge high\nindependent-verifier: inherit\n";
@@ -545,6 +586,16 @@ function selfTest() {
   const dshProposal = "## dsh\nhow-explorer: p1 flash default\nfeature: p1 strong high\n";
   check("setup adds a Claude Code section beside another harness", setup("--setup", perHarness, claudeProposal, "claude-code").status === 0 && JSON.parse(run("independent-verifier", "--harness", "claude-code", "--file", perHarness).stdout).model === "other");
   check("setup adds a DSH section, and default omits the effort there too", setup("--setup", perHarness, dshProposal, "dsh").status === 0 && JSON.parse(run("how-explorer", "--harness", "dsh", "--file", perHarness).stdout).reasoningEffort === undefined && run("--check", "--file", perHarness).status === 0);
+  const agyProposal = "## agy\nhow-explorer: tier flash_lite\nreview-standards: tier pro\nindependent-verifier: tier pro\n";
+  check("setup adds an agy section with no effort", setup("--setup", perHarness, agyProposal, "agy").status === 0 && JSON.parse(run("how-explorer", "--harness", "agy", "--file", perHarness).stdout).model === "flash_lite" && run("--check", "--file", perHarness).status === 0);
+  const agyList = run("--list", "--harness", "agy", "--file", perHarness);
+  check("the agy listing resolves the saved tier and no effort", agyList.status === 0 && JSON.parse(agyList.stdout).some((route) => route.key === "review-standards" && route.model === "pro" && route.reasoningEffort === undefined));
+  const agyEffortProposal = setup("--preview", join(tmp, "none-agy.md"), "## agy\nfeature: tier pro high\n", "agy");
+  check("an agy proposal with an effort is refused", agyEffortProposal.status === 1 && agyEffortProposal.stderr.includes("proposal:2: an agy route takes no effort"));
+  const agyRetryEffort = setup("--preview", join(tmp, "none-agy.md"), "## agy\nfeature: inherit\n", "agy");
+  check("an agy proposal with no model route is refused", agyRetryEffort.status === 1 && agyRetryEffort.stderr.includes("proposal needs at least one model route"));
+  const agyInheritOnly = setup("--preview", join(tmp, "none-agy.md"), "## agy\nfeature: tier inherit\n", "agy");
+  check("an agy proposal of only tier inherit is refused", agyInheritOnly.status === 1 && agyInheritOnly.stderr.includes("proposal needs at least one model route"));
   const mismatched = setup("--preview", join(tmp, "none.md"), claudeProposal, "dsh");
   check("a proposal for another harness is refused", mismatched.status === 1 && mismatched.stderr.includes("proposal must contain only a dsh section"));
   const strayAlias = setup("--preview", join(tmp, "none.md"), "## claude-code\nfeature: magpie strong high\n", "claude-code");
@@ -569,7 +620,7 @@ function selfTest() {
     [["wibble"], 'unknown key "wibble"; expected one of feature, bug-fix, '],
     [["feature", "--shift", "1"], "--shift needs --efforts"],
     [["feature", "--shift", "1", "--efforts", "high"], "--efforts needs at least two effort ids"],
-    [["feature", "--harness", "nonsense"], 'unknown harness "nonsense"; expected one of dsh, claude-code, codex'],
+    [["feature", "--harness", "nonsense"], 'unknown harness "nonsense"; expected one of dsh, claude-code, codex, agy'],
     [["feature", "--file", "--check"], "--file needs a value"],
   ];
   for (const [args, reason] of refused) {

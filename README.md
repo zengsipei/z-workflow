@@ -20,8 +20,8 @@ Then start a task by loading the `zw` skill. It restates the goal, picks a playb
 spine.
 
 There is no setup step. The first delegation in a harness with no saved routes offers to choose
-and save them from the models that session lists, in DSH, Claude Code and Codex alike. In Codex the
-session must also permit child model overrides, and no special profile is required. Decline, or
+and save them from the models that session lists, in DSH, Claude Code, Codex and AGY alike. In Codex
+the session must also permit child model overrides, and no special profile is required. Decline, or
 use a session without overrides, to keep the harness's own defaults.
 
 ## What you get

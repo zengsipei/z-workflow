@@ -34,6 +34,7 @@ None. The reply is the artifact.
 - DSH: no tool is involved; the restatement is the reply.
 - Claude Code: the same.
 - Codex: the same.
+- agy: the same.
 
 ## Provenance
 

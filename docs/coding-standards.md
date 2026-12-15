@@ -17,7 +17,7 @@ A skill is one directory under `skills/`, holding a `SKILL.md` body and the reso
    - `## Steps` numbered and imperative; each step names its artifact and its done test.
    - `## Artifacts` exact paths from DESIGN.md section 5.
    - `## Done` checkable statements, not adjectives.
-   - `## Harness` one case per harness the workflow runs on: DSH, Claude Code, Codex, plus a profile such as `agyt` when it degrades differently. Say what degrades and how.
+   - `## Harness` one case per harness the workflow runs on: DSH, Claude Code, Codex, AGY, plus a profile such as `agyt` when it degrades differently. Say what degrades and how.
    - `## Provenance` one line per source that is a git repo, then what was changed when copying. The line reads ``- Upstream: `owner/repo` at commit `sha`, path `dir/or/file`.`` and names the repo the text was taken from, never a port or a mirror of it. The upstream a skill was ported from gets a line, and so does a repo one rule was borrowed from. A source that is not a git repo, an article for one, is cited in prose with its URL. A skill written here with no source says `- Upstream: none`.
 5. No model names, no harness tool names, and no CLI flags in `## Steps`. Those live in `## Harness`.
 6. Keep the main file under 120 lines. Push detail into `references/` and name it by relative path in the step that uses it. A pointer that sits only under `## Provenance` protects nothing, because the install check does not scan that section.

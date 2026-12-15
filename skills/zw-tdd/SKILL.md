@@ -56,6 +56,7 @@ None of its own. The tests are the artifact, at the confirmed seam.
 - DSH: run tests with the repo's own command from its `AGENTS.md`; no special tooling is assumed.
 - Claude Code: the same; the repo's command stays authoritative.
 - Codex: the same, run sequentially.
+- agy: the same; the repo's command stays authoritative.
 
 ## Provenance
 

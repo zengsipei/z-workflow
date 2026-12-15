@@ -47,6 +47,7 @@ npx --yes tsx "<skill-dir>/vendor/write-notes-like-deepseek/scripts/verify-archi
 - DSH: run them through the Bash tool.
 - Claude Code: run them through the Bash tool.
 - Codex: run them through the shell tool.
+- agy: run them through the shell tool.
 
 Move a note and seal the archive from the same target repo root:
 

@@ -10,8 +10,8 @@
  * per skill:
  * - coding-standards rule 3: a model-invoked description starts "Use when", and a human-invoked one does not.
  * - coding-standards rule 4: the body opens with "# <name>"; the sections it has keep the order Fires
- *   when, Steps, Artifacts, Done, Harness, Provenance; Harness is present and names DSH, Claude Code
- *   and Codex. That rule lets a skill omit a section that would be empty, so no other section is required.
+ *   when, Steps, Artifacts, Done, Harness, Provenance; Harness is present and names DSH, Claude Code,
+ *   Codex and AGY. That rule lets a skill omit a section that would be empty, so no other section is required.
  * - coding-standards rule 5: Steps holds no CLI flag.
  * - coding-standards rule 6: SKILL.md stays under 120 lines.
  * - coding-standards rule 8: no em dash in SKILL.md or in a Markdown resource the skill wrote itself.
@@ -30,7 +30,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ORDERED = ["Fires when", "Steps", "Artifacts", "Done", "Harness", "Provenance"];
-const HARNESSES = ["DSH", "Claude Code", "Codex"];
+const HARNESSES = ["DSH", "Claude Code", "Codex", "AGY"];
 const MAX_LINES = 120;
 const EM_DASH = "\u2014";
 const CLI_FLAG = /(?:^|[\s\x60"'(\[])(--[a-z][a-z0-9-]*)/;
@@ -68,7 +68,7 @@ function checkSkill(skillDir, name, push) {
     if (/^\s{0,3}\x60\x60\x60/.test(line)) fenced = !fenced;
     else if (!fenced && line.startsWith("## ")) headings.push({ title: line.slice(3).trim(), index });
   });
-  if (!headings.some((h) => h.title === "Harness")) push("no \"## Harness\" section; every skill names the three harness cases (coding-standards rule 4, DESIGN section 7)");
+  if (!headings.some((h) => h.title === "Harness")) push("no \"## Harness\" section; every skill names each harness case (coding-standards rule 4, DESIGN section 7)");
   const present = headings.filter((h) => ORDERED.includes(h.title));
   for (let i = 1; i < present.length; i++) {
     if (ORDERED.indexOf(present[i].title) < ORDERED.indexOf(present[i - 1].title)) {
@@ -81,7 +81,15 @@ function checkSkill(skillDir, name, push) {
     return body.slice(headings[at].index + 1, at + 1 < headings.length ? headings[at + 1].index : body.length);
   };
   const harness = section("Harness");
-  if (harness) for (const host of HARNESSES) if (!harness.join("\n").includes(host)) push("\"## Harness\" does not say what happens in " + host + " (coding-standards rule 4)");
+  if (harness) {
+    const text = harness.join("\n");
+    for (const host of HARNESSES) {
+      // A path token such as ../zw/references/harness/agy.md is not a case: the name must not sit next to a
+      // path separator or an extension.
+      const found = new RegExp("\\b" + host.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b(?![.\\/])", "i").test(text);
+      if (!found) push("\"## Harness\" does not say what happens in " + host + " (coding-standards rule 4)");
+    }
+  }
   const steps = section("Steps");
   if (steps) {
     steps.forEach((line) => {
@@ -121,7 +129,7 @@ function selfTest() {
       ["Steps", "1. Run scripts/check.mjs against the target repo.\n2. Compare a value like -1, a range 3--4 or a name like pre--release, none of which is a flag."],
       ["Artifacts", "None."],
       ["Done", "- It ran."],
-      ["Harness", "- DSH: pass --verbose here.\n- Claude Code: the same.\n- Codex: sequential."],
+      ["Harness", "- DSH: pass --verbose here.\n- Claude Code: the same.\n- Codex: sequential.\n- agy: the same."],
       ["Provenance", "- Upstream: none"],
     ],
     ...overrides,
@@ -149,6 +157,8 @@ function selfTest() {
     ["wrong title", { "zw-alpha/SKILL.md": render(parts({ title: "# Alpha" })) }, 1, "zw-alpha: the body opens with \"# zw-alpha\", found \"# Alpha\""],
     ["missing Harness", { "zw-alpha/SKILL.md": render(parts({ sections: without("Harness") })) }, 1, "zw-alpha: no \"## Harness\" section"],
     ["a host named outside Harness does not count", { "zw-alpha/SKILL.md": render(parts({ sections: parts().sections.map(([title, text]) => (title === "Steps" ? [title, "1. In Codex, do it in order."] : title === "Harness" ? [title, "- DSH: fine.\n- Claude Code: fine."] : [title, text])) })) }, 1, "zw-alpha: \"## Harness\" does not say what happens in Codex"],
+    ["agyt does not stand in for AGY", { "zw-alpha/SKILL.md": render(parts({ sections: withText("Harness", "- DSH: fine.\n- Claude Code: fine.\n- Codex: fine.\n- agyt: the remote profile.") })) }, 1, "zw-alpha: \"## Harness\" does not say what happens in AGY"],
+    ["a path mention does not count as a case", { "zw-alpha/SKILL.md": render(parts({ sections: withText("Harness", "- DSH: fine.\n- Claude Code: fine.\n- Codex: fine.\n- the adapter sits at ../zw/references/harness/agy.md") })) }, 1, "zw-alpha: \"## Harness\" does not say what happens in AGY"],
     ["sections out of order", { "zw-alpha/SKILL.md": render(parts({ sections: swapped() })) }, 1, "zw-alpha: \"## Artifacts\" comes after \"## Done\""],
     ...HARNESSES.map((host) => ["Harness without " + host, { "zw-alpha/SKILL.md": render(parts({ sections: withText("Harness", HARNESSES.filter((h) => h !== host).map((h) => "- " + h + ": fine.").join("\n")) })) }, 1, "zw-alpha: \"## Harness\" does not say what happens in " + host]),
     ["a flag in Steps", { "zw-alpha/SKILL.md": render(parts({ sections: withText("Steps", "1. Run \x60scripts/check.mjs --list\x60 first.") })) }, 1, "zw-alpha: \"## Steps\" names the CLI flag --list"],

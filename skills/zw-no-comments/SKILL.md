@@ -55,6 +55,7 @@ None of its own. The real artifact is the edited comment set inside the caller's
 - DSH: the pass is one child with its own route fields, and the native question tool gates an encoding proposal that changes code.
 - Claude Code: the same rules, with the route named on the child call and AskUserQuestion in that gate; with neither, the proposal is stated inline and applied only on an answer.
 - Codex: use a report-only `comment-sicko` child through `../zw/references/harness/codex.md`; get the user's answer before applying an encoding proposal.
+- agy: use a report-only `comment-sicko` child through `../zw/references/harness/agy.md`; get the user's answer through `ask_question` or inline before applying an encoding proposal.
 
 ## Provenance
 
