@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # zw-implement
 
-Turn a settled spec and its ticket graph into merged, reviewed code. The main thread owns plan, review and verification; code is written directly by default and fanned out only when three or more subtasks are orthogonal.
+Turn a settled spec and its ticket graph into merged, reviewed code. The main thread owns plan, review and verification; all hands-on work, including debugging, goes to subagents, each started with a fresh context window.
 
 ## Fires when
 
@@ -14,17 +14,17 @@ The user says implement, build, or land this, and a spec or ticket graph already
 
 ## Steps
 
-1. Read the spec and tickets and build the ticket graph. Tickets are a graph with blocking edges, not a list. Find the frontier: tickets whose blockers are all closed. When handed a single ticket, state its title before starting.
+1. Read the spec and tickets and build the ticket graph. Tickets are a graph with blocking edges, not a list. Find the frontier: tickets whose blockers are all closed. When handed a single ticket, fetch it and its spec, and state its title before starting.
 2. Write the four throughput checkpoints as todo items before any fan-out. A dimension that does not apply stays with `n/a: reason`:
    - Blocking first steps: gates that must run before parallel work.
    - Independent workstreams: disjoint files, services or layers that parallelize; shared writes serialize.
    - Shared mutable state: split the target by default; serialize only for real invariants.
    - Smallest safe decomposition: if one writer is best, name why.
    See `references/delegation.md` for the full checkpoint and brief contract.
-3. Decide the topology. Write directly by default. Fan out only when at least three subtasks touch disjoint files and the interfaces are already settled. Code-coupled work, one feature or one migration, goes to a single owner that carries the checkpoints inline and fans out internally only after its blocking phase; parent-level fan-out is for slices that produce independent artifacts, such as audits, cross-subsystem investigations or competing experiments. Rewrite the checkpoints at every phase boundary, and start a fresh owner rather than resuming one mid-flight. When fanning out, the main thread stops writing code and keeps only plan, review and verification.
-4. When fanning out, hand each worker a brief: goal, scope as behaviour and interfaces, the data shape decided before code, success criteria, and pointers to the spec, tickets and notes. Spec, ticket, and note bodies never carry file paths or line numbers. Each worker starts fresh and reports through the frontier, not through chat. Ownership follows the obligation rather than the discovery: work a worker finds while working its ticket is recorded on the frontier as its own ticket, never done inside the ticket that found it. Every brief carries its stop conditions: the outcomes that end the work without a fix. Not a defect, cannot reproduce, and risk too large are terminal results, reported as such, never overridden by an improvised fix.
+3. Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window. The main thread keeps plan, review and verification and writes no code. Code-coupled work, one feature or one migration, goes to a single owner that carries the checkpoints inline and fans out internally only after its blocking phase; parent-level fan-out is for slices that produce independent artifacts, such as audits, cross-subsystem investigations or competing experiments. Rewrite the checkpoints at every phase boundary, and start a fresh owner rather than resuming one mid-flight.
+4. Hand each worker a brief: goal, scope as behaviour and interfaces, the data shape decided before code, success criteria, and pointers to the spec, tickets and notes. Spec, ticket, and note bodies never carry file paths or line numbers. Each worker starts fresh and reports through the frontier, not through chat. Ownership follows the obligation rather than the discovery: work a worker finds while working its ticket is recorded on the frontier as its own ticket, never done inside the ticket that found it. Every brief carries its stop conditions: the outcomes that end the work without a fix. Not a defect, cannot reproduce, and risk too large are terminal results, reported as such, never overridden by an improvised fix.
 5. Implement in frontier order. Use `zw-tdd` at the pre-agreed seams. Run the typecheck often and one test file often. The full suite runs once, after the last edit: it is the freeze, so freeze scope first, start it in the background, and spend the wait on review rather than on more edits. A change made after it re-arms it.
-6. Review the finished work against the spec, then run `zw-code-review` on the whole diff. Fix raised issues in one fresh pass.
+6. Commit the finished work to the current branch, then run `zw-code-review` over the commits made in this session. Fix raised issues in one fresh pass and commit the fixes on top. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review.
 7. Run the notes gate, whose three commands are in the Harness block of `../zw-write-notes-like-deepseek/SKILL.md`, and the artifact checker, `../zw/scripts/verify-artifacts.mjs`, against the target repo's root, and confirm both exit zero. A repo that skips them is unverified, not clean.
 
 ## Artifacts
@@ -51,9 +51,9 @@ The user says implement, build, or land this, and a spec or ticket graph already
 
 ## Provenance
 
-- Upstream: `mattpocock/skills` at commit `5863806`, path `skills/engineering/implement`.
-- Upstream: `mattpocock/skills` at commit `5863806`, path `skills/engineering/implement-spec`.
-- Upstream: `cursor/plugins` at commit `3dbd22f`, path `pstack/skills/poteto-mode/playbooks/feature.md`. This is cursor pstack's Feature playbook.
-- Changed: merged the single-ticket and spec-scale flows into one skill, kept the frontier semantics, replaced the worktree plus merger topology with direct-by-default and fan-out at three or more orthogonal subtasks, added the four throughput checkpoints, and moved harness specifics to Harness.
+- Upstream: `mattpocock/skills` at commit `688f28b`, path `skills/engineering/implement`.
+- Upstream: `mattpocock/skills` at commit `688f28b`, path `skills/engineering/implement-spec`.
+- Upstream: `cursor/plugins` at commit `3f7f415`, path `pstack/skills/poteto-mode/playbooks/feature.md`. This is cursor pstack's Feature playbook.
+- Changed: merged the single-ticket and spec-scale flows into one skill, kept the frontier semantics, and delegates all hands-on work, including debugging, to fresh subagents as upstream implement-spec now does; added the four throughput checkpoints and moved harness specifics to Harness.
 - Phase-boundary fan-out and stop conditions added 2026-11-14 from line 19 of that playbook at the same commit: parent-level fan-out is for slices that produce independent artifacts, and a stage that can stop the line is what makes a loop trustworthy.
 - Upstream: `GhabiX/SpineCodex` at commit `846cc3c`, path `codex-rs/spine-core/config/spine.toml`. Scope ownership added 2026-11-18 from it: work does not belong to the scope that discovered it, only to the one that owns the obligation, and attaching it elsewhere is resolved before the work starts.

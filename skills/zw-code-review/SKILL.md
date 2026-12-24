@@ -23,20 +23,20 @@ The user asks to review a branch, a PR, or work-in-progress changes, or says "re
 ## Done
 
 - The fixed point resolved and the diff was non-empty before any review ran.
-- Two separate reports exist, one per axis, each under 400 words.
+- Two separate reports exist, one per axis.
 - The reply ends with a one-line summary per axis, not a single winner across axes.
 - The verdict is one of passed, passed with findings closed by evidence, or blocked, and every closure names its evidence.
 
 ## Harness
 
-- DSH: run the two reviews as parallel children on the `review-standards` and `review-spec` keys, and an independent check of a finished change on the `independent-verifier` key, which stays off the writer's family through `../zw/references/harness/index.md`; capture the diff with git diff <fixed-point>...HEAD and the commits with git log <fixed-point>..HEAD --oneline.
+- DSH: run the two reviews as parallel children on the `review-standards` and `review-spec` keys, and an independent check of a finished change on the `independent-verifier` key, which stays off the writer's family through `../zw/references/harness/index.md`; capture the diff with git diff --merge-base <fixed-point> plus git ls-files --others --exclude-standard for untracked files, and the commits with git log <fixed-point>..HEAD --oneline.
 - Claude Code: run the two reviews as parallel Task calls with the same commands.
 - Codex: run Standards and Spec as fresh children on `review-standards` and `review-spec`. Use `../zw/references/harness/codex.md` for routing and report when either review was not fresh.
 - agy: run Standards and Spec as fresh children on `review-standards` and `review-spec` through `../zw/references/harness/agy.md`; a tier is not a model family, so name the tier that ran and report INCONCLUSIVE when a review ran in the writing context.
 
 ## Provenance
 
-- Upstream: `mattpocock/skills` at commit `5863806`, path `skills/engineering/code-review`.
-- Changed: kept the two-axis split, the repo-overrides-baseline rule, and the under-400-words report contract; moved the review briefs into references/axes.md and the smell list into references/smell-baseline.md.
+- Upstream: `mattpocock/skills` at commit `688f28b`, path `skills/engineering/code-review`.
+- Changed: kept the two-axis split and the repo-overrides-baseline rule; moved the review briefs into references/axes.md and the smell list into references/smell-baseline.md.
 - Veto and evidence-to-close added 2026-11-14 from poteto, `Loops You Can Trust` (x.com/poteto/status/2069824386283319343): every stage in a trustworthy loop can stop the line, and a rejection is an outcome rather than a failure.
 - Upstream: `unclebob/ub-mode` at commit `3da62bf`, path `SKILL.md`. Metric gate added 2026-11-18 from its sections `Crapper`, `Dryer` and `Mutator`: the three numbers are evidence and the threshold stays the repo's own, so an overage is a finding rather than a refusal.

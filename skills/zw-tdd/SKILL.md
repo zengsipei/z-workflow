@@ -18,16 +18,16 @@ A change needs a test, the user asks for test-first work or a regression test, o
 3. For a feature, work in vertical slices: one test, one implementation, repeat. Each cycle is a tracer bullet that responds to what the last one taught. Never write all the tests first and then all the code; bulk tests verify imagined behaviour.
 4. Red before green. Write the failing test, then only enough code to pass it. No speculative features and no anticipating a later test.
 5. Refactor is not part of the loop. It belongs to the review stage, after green.
-6. Run nearby validation when the change has wider risk: adjacent tests, the typecheck, lint. Say what ran.
 
 ## When a failing test is impractical
 
-Do not silently skip it. Before fixing, say why the test is impossible or not worth the cost, then choose the closest executable check: a targeted script, a manual reproduction command, a browser drive, a snapshot, a log assertion, or a focused integration test. Prefer no new test over a bad test.
+Use the closest executable regression check instead: a targeted script, a manual reproduction command, a browser automation, a snapshot comparison, a log assertion, or a focused integration check. Prefer no new test over a bad test.
 
 ## Anti-patterns
 
 - Implementation-coupled: mocks internal collaborators, tests private methods, or asserts on call counts and order. The tell is a test that breaks on refactor while behaviour is unchanged.
 - Tautological: the expected value is recomputed the way the code computes it, so it can never disagree. Expected values come from a literal, a worked example, or the spec.
+- Mock drift: a boundary mock returns, raises or writes something the real dependency never would, so the test passes against behaviour that does not exist. Take the mock's behaviour from an independent source of truth too: a recorded response, the dependency's docs or types, a contract test.
 - Hollow: every function under test could return nothing and the test would still pass. Assert the value a user sees; a check that only proves a call happened belongs on a mock of a system boundary.
 - Verifying through a side channel: querying the database or reading a file instead of going through the interface.
 
@@ -49,7 +49,6 @@ None of its own. The tests are the artifact, at the confirmed seam.
 - Failing-before evidence exists for a bug, or the reply states why no failing test was practical and what check replaced it.
 - Each cycle was red, then green, then the next cycle; refactoring waited for review.
 - No assertion recomputes the expected value the way the implementation does.
-- Nearby validation ran, and the reply names it.
 
 ## Harness
 
@@ -60,7 +59,7 @@ None of its own. The tests are the artifact, at the confirmed seam.
 
 ## Provenance
 
-- Upstream: `mattpocock/skills` at commit `5863806`, path `skills/engineering/tdd`. The seam rule, the anti-patterns and the loop rules come from it.
-- Upstream: `cursor/plugins` at commit `71ed0d1`, path `pstack/skills/tdd`. The bug-fix regression path, the impractical-test escape and the guardrails come from cursor pstack's `tdd`. The escape follows this commit's wording, which `3dbd22f` had already replaced, so this is the commit to diff from.
+- Upstream: `mattpocock/skills` at commit `688f28b`, path `skills/engineering/tdd`. The seam rule, the anti-patterns and the loop rules come from it.
+- Upstream: `cursor/plugins` at commit `3f7f415`, path `pstack/skills/tdd`. The bug-fix regression path, the impractical-test escape and the guardrails come from cursor pstack's `tdd`.
 - Changed: merged the two into one skill so the workflow never names an external `tdd`; dropped the reference to the installed `codebase-design` vocabulary and to a review skill by name; made it model-invoked so a step can load it.
 - Upstream: `unclebob/ub-mode` at commit `3da62bf`, path `SKILL.md`. Hollow test added 2026-11-18 from its section `Test Behavior, Not Implementation`: a test every function could satisfy by returning nothing is thrown out.

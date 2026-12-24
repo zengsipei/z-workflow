@@ -27,9 +27,9 @@ z-workflow writes that upstream does not expect, and D16 says so.
 The full suite runs once, after the last edit, and is itself the scope freeze: a change after it
 re-arms it. It runs in the background, and the wait is spent on review rather than on more edits.
 That rule lands where the route is taken, once in `zw-implement` and once in the Bug fix playbook,
-because a repo-local fix no longer routes through `zw-implement`. The Bug fix route also says a fix
-is made directly unless it spans tickets or needs fan-out, which is what that skill's own Fires when
-already required.
+because a repo-local fix no longer routes through `zw-implement`. The Bug fix route also says its hands-on work,
+including debugging, goes to subagents each started with a fresh context window, which is the
+standing rule and what that skill's own Fires when already required.
 
 The DSH adapter carries the machine facts: a foreground call dies at 120 s, so anything measured in
 minutes is a background job, and a CPU-bound gate owns the machine rather than sharing it with a

@@ -57,11 +57,10 @@ for the command line, and none of them is a valid `Model` value.
 ## Main thread and children
 
 The main thread owns the plan, the review verdict, and verification; a child produces one leg and
-never the decision. Fan out only when at least three subtasks touch disjoint files and their
-interfaces are already settled, or when the leg only means something from a context that did not
-write the code, such as an independent review or an independent scan of sources. Everything else runs
-on the main thread: one ticket of code, one migration, or a contested design call goes to a single
-owner that fans out internally after its blocking phase.
+never the decision. Delegate all hands-on work, including debugging, to subagents, each started with
+a fresh context window. A leg that only means something from a context that did not write the code,
+such as an independent review or an independent scan of sources, is its own fresh child. A contested
+design call goes to a single owner that fans out internally after its blocking phase.
 
 For a key in the brief, hand the vendored definition's absolute path to the child, with the path to
 `zw/SKILL.md` beside it, as `index.md` describes. The workflow installs no agent definition, and the

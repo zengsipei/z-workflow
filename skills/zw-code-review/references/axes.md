@@ -24,9 +24,9 @@ Find the spec in this order: issue references in commit messages; a path the use
 
 ## Review briefs
 
-The Standards review answers, per file or hunk: every place the diff violates a documented standard, citing the standard and its rule; and every baseline smell spotted, naming the smell and quoting the hunk. It distinguishes hard violations from judgement calls, and stays under 400 words.
+The Standards review answers, per file or hunk: every place the diff violates a documented standard, citing the standard and its rule; and every baseline smell spotted, naming the smell and quoting the hunk. It distinguishes hard violations from judgement calls.
 
-The Spec review answers, quoting the spec line for each finding: requirements the spec asked for that are missing or partial; behavior in the diff the spec did not ask for; requirements that look implemented but wrong. It stays under 400 words.
+The Spec review answers, quoting the spec line for each finding: requirements the spec asked for that are missing or partial; behavior in the diff the spec did not ask for; requirements that look implemented but wrong.
 
 ## Fixed point mechanics
 

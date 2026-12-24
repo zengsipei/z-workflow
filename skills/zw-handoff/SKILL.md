@@ -16,7 +16,7 @@ The user says "hand off", "handoff", or "write a handoff", or ends a session tha
 
 1. Treat any arguments as a description of what the next session will focus on, and tailor the document to that focus.
 2. Write one document in the OS temporary directory, never in the workspace.
-3. State the goal, what is settled, what is open, and the next action. Reference existing artifacts by path or URL instead of duplicating them.
+3. State the goal, what is settled, what is open, and the next action. Reference existing artifacts by path or URL instead of duplicating them. Start the document with the date and time you wrote it, and say that every claim was true then and may have moved on: the next agent checks any state (branches, PRs, issues) before acting on it.
 4. Add a suggested skills section naming the zw skills the next session should load, in order.
 5. Redact secrets and personal data before saving.
 
@@ -40,5 +40,5 @@ One handoff document in the OS temporary directory, outside the workspace.
 
 ## Provenance
 
-- Upstream: `mattpocock/skills` at commit `5863806`, path `skills/productivity/handoff`.
+- Upstream: `mattpocock/skills` at commit `688f28b`, path `skills/productivity/handoff`.
 - Changed: kept the temp-directory destination and redaction rules, narrowed suggested skills to the zw set, and added the settled/open/next-action structure.

@@ -4,17 +4,17 @@ Paths below are relative to this directory. A vendored file is byte-identical to
 
 ## matt skills
 
-- Upstream: `mattpocock/skills` at commit `5863806dd4e15c63174bee4e7515a4256792ecfa`, path `skills/engineering/setup-matt-pocock-skills`.
+- Upstream: `mattpocock/skills` at commit `688f28b1fffc493a91d0d92f4a41ec1a8a853194`, path `skills/engineering/setup-matt-pocock-skills`.
 
 | file | sha256 | state |
 | --- | --- | --- |
 | matt/setup-matt-pocock-skills/agents/openai.yaml | 9527de0110541c45712319025155aeab8dc7d77c6ed6e5e83271bab1851ab939 | vendored |
 | matt/setup-matt-pocock-skills/domain.md | 593a7042218689f1d24df89df14eaf0a20e19e0d0a7d479a01947ac78f0784b9 | vendored |
-| matt/setup-matt-pocock-skills/issue-tracker-github.md | 6fdb3e9b00b7b0b115ecac3b1c00e3790f637f190abf598815368722c0a94692 | vendored |
-| matt/setup-matt-pocock-skills/issue-tracker-gitlab.md | 947602d33a80f98f939fb990995b8f95a3459b114b919c4221d08bd75d7cffe0 | vendored |
-| matt/setup-matt-pocock-skills/issue-tracker-local.md | 7dcda20a2eb4bdc89b95d1143423c0691309921cadae3132e6424f371030506e | vendored |
+| matt/setup-matt-pocock-skills/issue-tracker-github.md | ba87daa828db9353ba130f75a5d116a4cac77cffd0b349bf9ab10db72a9e3eb3 | vendored |
+| matt/setup-matt-pocock-skills/issue-tracker-gitlab.md | f18c649797b91d0d4e6848de74087c51c7cc332747ab1e4307ac4dcec26deedd | vendored |
+| matt/setup-matt-pocock-skills/issue-tracker-local.md | 53615e49ad8a9d0bcfc2435274bff8c8e9802b769f2565f729324390b3d67f8d | vendored |
 | matt/setup-matt-pocock-skills/triage-labels.md | ae512af838c78b8750471c42cd2b20fa32319553e61d84c9a23d171b40ce14aa | vendored |
-| matt/setup-matt-pocock-skills/SKILL.md | b01e05bfe8c323171275c6ceec78b12f1bd4c62dfd26c2cfe8be806d3883f1ed | omitted: an installer rewrites a nested SKILL.md |
+| matt/setup-matt-pocock-skills/SKILL.md | f127d9014f637ee69c6544477c81835fa675da82490e06aff6d3e6028092cacd | omitted: an installer rewrites a nested SKILL.md |
 
 ## cursor pstack
 

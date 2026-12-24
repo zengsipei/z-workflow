@@ -22,7 +22,7 @@ Each worker receives one brief. The brief names:
 
 ## Fan-out rules
 
-- Default is direct execution. Fan out only when at least three subtasks touch disjoint files and the interfaces are already settled.
+- Default is delegation: all hands-on work, including debugging, goes to subagents, each started with a fresh context window.
 - Code-coupled work (one feature, one migration) goes to a single owner with the checkpoints inline. That owner fans out internally after its blocking phase. Parent-level fan-out is for slices that produce independent artifacts: audits, cross-subsystem investigations, competing experiments.
 - Rewrite the checkpoints at every phase boundary, and start a fresh owner rather than resuming one mid-flight.
 - Each worker starts with a fresh context and reports only its result. Communication is sparse: pointers, not copies.

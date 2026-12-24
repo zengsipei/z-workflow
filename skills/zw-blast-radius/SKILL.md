@@ -49,5 +49,5 @@ None committed, unless the proof script is cheap to keep: then it sits beside th
 
 ## Provenance
 
-- Upstream: `cursor/plugins` at commit `71ed0d1`, path `pstack/skills/blast-radius`. Read through pstack-dsh 0.2.5, a third-party DSH port of cursor pstack whose README pins its skill text to this commit.
+- Upstream: `cursor/plugins` at commit `3f7f415`, path `pstack/skills/blast-radius`. Read through pstack-dsh 0.2.5, a third-party DSH port of cursor pstack whose README pins its skill text to `71ed0d1`.
 - Changed: kept the one safety fact, the five-rung ladder, the look where grep stops list, and the rule that a fact short of the fourth rung is written as unproven. The upstream `arena` call for a wide change became several independent readers through this workflow's harness adapter, and the report shape moved into Done.

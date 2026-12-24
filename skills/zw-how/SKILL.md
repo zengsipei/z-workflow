@@ -14,13 +14,12 @@ The user asks how something works, a nontrivial change is about to start in code
 
 ## Steps
 
-1. Assess the size before exploring. A single module, one function, or a narrow question is simple: one explainer reads and explains in one pass. A subsystem spanning several files or services, or a cross-cutting feature, is complex: split it into two to four exploration angles first. When in doubt, take the simple path.
-2. Explore read-only. Every explorer reads and returns findings; none writes, edits, or runs a migration. State each angle in one line so the slices do not overlap.
-3. Synthesize into one explanation. For a complex question, a single writer merges the angles and drops anything the question did not ask for. For a simple question, the explainer's own text stands.
-4. Present these sections, dropping any that would be empty: Overview, Key Concepts, How It Works, Where Things Live, Gotchas.
-5. Name what a change would touch, in behaviour and interfaces, and stop there. This skill explains; it does not design the change.
-6. Keep the explanation when it will be paid for twice: the user asks for it to be kept, or this subsystem is being explained a second time. Write it as an `implemented` Agent Note carrying a `## Scope` section, following `references/persisted-explanation.md`. Untriggered, it stays in the conversation as before.
-7. When a note was kept, print the coverage view with `scripts/coverage.mjs` against the target repo so unclaimed units and notes with no scope are visible. It exits zero whatever it says: a hint, never a gate.
+1. State the reading. When the scope is ambiguous, state your interpretation and explore; the user can redirect. Artifact: the question as you read it. Done when the question and the reading are one line.
+2. Explain in one pass. One explainer explores the codebase read-only and writes the explanation in the same pass; there are no separate explorers and no second synthesis pass. Artifact: the explanation. Done when one explainer has returned it and no source file was modified.
+3. Present the explainer's output, dropping any of these sections that would be empty: Overview, Key Concepts, How It Works, Where Things Live, Gotchas. Light edits for clarity or context from the conversation are fine; do not substantially rewrite it. Done when the explanation is in the reply.
+4. Name what a change would touch, in behaviour and interfaces, and stop there. This skill explains; it does not design the change. Done when the reply names the touch points and proposes no design.
+5. Keep the explanation when it will be paid for twice: the user asks for it to be kept, or this subsystem is being explained a second time. Write it as an `implemented` Agent Note carrying a `## Scope` section, following `references/persisted-explanation.md`. Untriggered, it stays in the conversation as before. Done when the note exists or the reply says why it was not kept.
+6. When a note was kept, print the coverage view with `scripts/coverage.mjs` against the target repo so unclaimed units and notes with no scope are visible. It exits zero whatever it says: a hint, never a gate. Done when the report is in the reply.
 
 ## Artifacts
 
@@ -40,13 +39,13 @@ The user asks how something works, a nontrivial change is about to start in code
 
 ## Harness
 
-- DSH: complex questions fan out as `how-explorer` children, one per angle, then one `how-explainer` for the synthesis, all through `../zw/references/harness/index.md`; a simple question is a single worker or no worker at all.
-- Claude Code: the same split with Task; a simple question is answered inline.
-- Codex: use `../zw/references/harness/codex.md` for the same explorer and explainer keys; answer a simple question inline.
-- agy: use `../zw/references/harness/agy.md` for the same `how-explorer` and `how-explainer` keys, with a read-only `research` child for an explorer that only searches; answer a simple question inline.
+- DSH: the explanation is one `how-explainer` child through `../zw/references/harness/index.md`, which explores and explains in one pass; a narrow question can be answered inline.
+- Claude Code: one Task child with the same brief; a narrow question can be answered inline.
+- Codex: use `../zw/references/harness/codex.md` with the same `how-explainer` key; a narrow question can be answered inline.
+- agy: use `../zw/references/harness/agy.md` with the same `how-explainer` key; a narrow question can be answered inline.
 
 ## Provenance
 
-- Upstream: `cursor/plugins` at commit `3dbd22f`, path `pstack/skills/how`.
-- Changed: dropped the fixed role names and the spawn mechanics in favour of a harness-neutral step; kept the simple-versus-complex split, the read-only explorer rule, the five output sections, and the single synthesizer. Added the placement question to Fires when, and the explicit stop before designing.
+- Upstream: `cursor/plugins` at commit `3f7f415`, path `pstack/skills/how`.
+- Changed: dropped the fixed role names and the spawn mechanics in favour of a harness-neutral step; follows upstream's single read-only explainer that explores and explains in one pass. Kept the five output sections, and added the placement question to Fires when, the explicit stop before designing, and the persisted explanation.
 - Persistence added 2026-11-20: an explanation worth paying for twice becomes an `implemented` Agent Note with a `## Scope` free section, and the coverage view is printed by a script rather than stored. The reasoning is in `docs/adr/0008-knowledge-coverage.md`; the tree, the gate and the closed class set stay upstream's, so a tree written here still passes `write-notes-like-deepseek`.

@@ -51,9 +51,9 @@ A ticket with blockers lists them on that line instead, comma-separated: `**Bloc
 One issue per ticket, published in dependency order so blocking edges can reference real identifiers. Use native blocking where the tracker has it; otherwise set the Blocked by section. When the source was an existing issue, make each ticket a child of it. Do not close or modify the parent.
 
 ```markdown
-## Parent
+## Parent (optional)
 
-A reference to the parent issue when the source was an existing issue; otherwise omit this section.
+The parent issue's title followed by its reference on the tracker.
 
 ## What to build
 

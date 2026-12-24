@@ -31,7 +31,7 @@ Use when no map exists yet.
 Use when the user names an existing map or ticket. The ticket types, the claim, the frontier and the fog rules are in `references/working-the-map.md`.
 
 1. Load the map only, not every ticket body. Done when the next decision can be chosen from the map.
-2. Choose the ticket: the one the user named, else the first frontier ticket. Claim it before any work; the claim is the assignment. Done when the ticket is claimed.
+2. Choose the ticket: the one the user named, else the first frontier ticket; when none remains, ask the user how to turn Not yet specified into tickets, because the map is not done until it is empty. Claim it before any work; the claim is the assignment. Done when the ticket is claimed.
 3. Resolve it as its type: research, prototype, grilling, or task. Resolve one ticket per session, research tickets excepted. Done when the question has an answer.
 4. Record the resolution: answer on the ticket, close it, append one gist line plus a link to Decisions so far. Done when the decision lives only in its ticket.
 5. Graduate the fog: whatever the answer made specifiable becomes new tickets and leaves Not yet specified. A ticket now past the destination is closed and moved to Out of scope; tickets the answer invalidates are updated or deleted. Done when Not yet specified matches what is still fog.
@@ -60,5 +60,5 @@ Use when the user names an existing map or ticket. The ticket types, the claim, 
 
 ## Provenance
 
-- Upstream: `mattpocock/skills` at commit `5863806`, path `skills/engineering/wayfinder`.
+- Upstream: `mattpocock/skills` at commit `688f28b`, path `skills/engineering/wayfinder`.
 - Changed: tracker-specific paths rewritten to this workflow's `.scratch/<feature>/` and `docs/` paths; the upstream setup command and harness files dropped; decision-tree wording made explicit; map, fog-of-war, claim, and one-ticket-per-session rules kept.
