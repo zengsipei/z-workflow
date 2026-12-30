@@ -27,7 +27,7 @@ The refusal names the Session allowlist, so a caller holding a dead id is handed
 ```
 subagent model selection: the model this call to "subagent" selected
 ("magpie/auto/deepseek-v4.1-flash") is not on the Session allowlist.
-Pass an authorized provider and model — "magpie/win/auto/minimax-m3", ... with an optional reasoning_effort.
+Pass an authorized provider and model: "magpie/win/auto/minimax-m3", ... with an optional reasoning_effort.
 ```
 
 The effort refusal names the model and the effort and stops there:

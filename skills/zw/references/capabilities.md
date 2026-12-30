@@ -19,6 +19,9 @@ copied, because a copy forks silently and ages where a read order does not.
 current environment, `--check` proves every `Local` path exists here and every row declares its
 missing step, and `--test` runs its own fixtures.
 
+In a route step, Installed means read the resolved file where it sits and follow it as written; a
+route adds only a route-specific caveat, if any, and what Missing does.
+
 ## Capabilities
 
 | Capability | Local | Installed | When missing |

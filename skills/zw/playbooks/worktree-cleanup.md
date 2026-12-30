@@ -3,10 +3,9 @@
 Recommended when disk is short and finished or dormant trees are the reason. This is the one route that
 deletes state no code review will catch, so its gates are the review.
 
-1. Resolve the capability `worktree-cleanup` against `../references/capabilities.md`. Installed: read
-   that file at the path it resolved to and follow it as written, its audit script included. Missing:
-   follow steps 2 to 6 here and say the upstream shape did not run. Done when the layer that won is
-   named.
+1. Resolve the capability `worktree-cleanup` against `../references/capabilities.md`. Installed: follow
+   it as written, its audit script included. Missing: follow steps 2 to 6 here and say the upstream
+   shape did not run. Done when the layer that won is named.
 2. Record free space, then list the trees from git itself rather than from hand-typed paths, and classify
    each by size, age, merge state, uncommitted work and the newest session that touched it. Done when
    every tree has a class.

@@ -26,7 +26,7 @@ Reconstruct why an existing thing is the way it is, from the record it left, nev
 2. Anchor the investigation in concrete code, inline: the file paths and line ranges, the key symbols, the last few commits that touched them, and the pull request numbers in merge subjects.
 3. Map the sources this session actually has. List the live tools and the repo's own record, then put each one behind a single evidence category: source control, issue tracker, long-form docs, session history, incidents or observability, analytics. Aim for a complete coverage map, and name every category with nothing behind it as a gap rather than skipping it quietly. `references/sources.md` holds the per-source playbooks.
 4. Hand one source to one investigator and launch them together through the harness adapter. Each gets the target, the question, the code anchor, its own source playbook, the rule that it writes nothing, and the rule that it does not answer the question itself. With one source, search it inline instead of fanning out.
-5. Add the incident line when the target looks defensive: null checks, retry, timeout, rate limit, a feature flag, an egress guard, an out of memory handler. Code that defends against something usually has a story about that something.
+5. Add the incident line when the target looks defensive, as `references/sources.md` sets out.
 6. Synthesize: answer the question in the tiers below, per source, with citations a reader can follow in seconds, then state what the record does not settle. `references/epistemics.md` has the tiers and the phrasing.
 7. Report. Lead with the answer, then the evidence, then the competing readings, then the gaps.
 

@@ -24,7 +24,7 @@ The user asks how something works, a nontrivial change is about to start in code
 ## Artifacts
 
 - The explanation in the conversation, by default.
-- When step 6 triggers, one note at `<repo>/.agents/notes/implemented/<class>/yyyy-mm-dd-<topic>.md` with a `## Scope` section. Triggers, class choice and id rules: `references/persisted-explanation.md`.
+- When step 5 triggers, one note at `<repo>/.agents/notes/implemented/<class>/yyyy-mm-dd-<topic>.md` with a `## Scope` section. Triggers, class choice and id rules: `references/persisted-explanation.md`.
 - The coverage report is printed by `scripts/coverage.mjs` and never stored, so no index file exists for two branches to edit at once.
 
 ## Done

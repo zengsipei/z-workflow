@@ -2,9 +2,9 @@
 
 Recommended when one number is wrong and the fix has to be tied to a measurement.
 
-1. Resolve the capability `perf-issue` against `../references/capabilities.md`. Installed: read that
-   file at the path it resolved to and follow it as written. Missing: follow steps 2 to 6 here, and say
-   in the reply that the upstream shape did not run. Done when the layer that won is named.
+1. Resolve the capability `perf-issue` against `../references/capabilities.md`. Missing: follow steps 2
+   to 6 here, and say in the reply that the upstream shape did not run. Done when the layer that won is
+   named.
 2. Capture a baseline on the real surface first, and vet it against the benchmark discipline in the
    names table rather than trusting one run. Done when the baseline number and its artifact path exist.
 3. Order the candidate fixes cheapest first: do not do it, do not do it twice, do it less, do it later,

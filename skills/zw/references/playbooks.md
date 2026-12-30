@@ -80,10 +80,11 @@ By file name, nearest layer first:
 3. the ones in this skill's `playbooks/` directory, what z-workflow recommends
 
 A file with a new name adds a route. A file named after a shipped route replaces it whole. There is no
-merge and no schema: a `zw-` skill named in a step is a handoff, and a step that names none is
-carried out directly. A model-invoked skill is loaded; a human-invoked one is read, by opening its
-`SKILL.md` at its sibling path (`../zw-how/SKILL.md`) and following it, which is what pstack's own
-playbooks do where a skill cannot be called.
+merge and no schema: a `zw-` skill named in a step is a handoff, and a step that names none runs
+without a skill handoff, under the route's delegation rule: hands-on work goes to a fresh subagent,
+and the main thread keeps plan, review, verification. A model-invoked skill is loaded; a human-invoked
+one is read, by opening its `SKILL.md` at its sibling path (`../zw-how/SKILL.md`) and following it,
+which is what pstack's own playbooks do where a skill cannot be called.
 
 ## Reading them
 
@@ -116,10 +117,11 @@ Recommended when a design question needs a throwaway answer.
 ```
 
 Naming a `zw-` skill in a step hands off to that skill. Naming none, as the reproduction step of Bug
-fix and the last step of this example do, means the agent carries it out directly. Name
-`zw-create-verification-skill` only where a route has to be built: the step that gathers evidence
-drives the `verify-<app>` skill it generated. That is the whole convention, and departing from it
-costs nothing but a step that reads oddly.
+fix and the last step of this example do, means the step runs without a skill handoff, under the
+route's delegation rule: hands-on work goes to a fresh subagent, and the main thread keeps plan,
+review, verification. Name `zw-create-verification-skill` only where a route has to be built: the
+step that gathers evidence drives the `verify-<app>` skill it generated. That is the whole
+convention, and departing from it costs nothing but a step that reads oddly.
 
 Every shipped route ends with a `Reply:` line listing what the closing message to the user must
 contain, evidence included, so the report has the same shape every time instead of being asked for. It

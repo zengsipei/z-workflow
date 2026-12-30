@@ -106,11 +106,7 @@ delegate; the harness adapter's own rule decides that.
 
 To write or change routes by hand instead:
 
-1. Ask the harness which routes it authorizes. In DSH that is `list_subagent_models`: no argument
-   lists providers, a provider lists models, and a model lists the reasoning efforts it declares. In
-   Claude Code it is the delegation tool's own schema, which lists the model aliases and the efforts.
-   For Codex, use the spawn tool's description or the model catalog it names in this session. For
-   AGY it is the `invoke_subagent` schema, which lists the four model tiers and no effort.
+1. Use the source each adapter names under its First use heading.
 2. Choose one route per key you actually use, reading the Keys table in `index.md` for what each key
    answers. The five playbook keys are the floor; add a sub-workload key when one leg deserves a
    different route, and keep `independent-verifier` off the writer's family.

@@ -3,9 +3,8 @@
 Recommended when a design or behavioural decision is cheaper to settle by building a throwaway than by
 asking. The prototype is an instrument, not the first draft of the product.
 
-1. Resolve the capability `prototype` against `../references/capabilities.md`. Installed: read that
-   file at the path it resolved to and follow it as written. Missing: follow steps 2 to 5 here and say
-   the upstream shape did not run. Done when the layer that won is named.
+1. Resolve the capability `prototype` against `../references/capabilities.md`. Missing: follow steps 2
+   to 5 here and say the upstream shape did not run. Done when the layer that won is named.
 2. Name the decision the prototype exists to make: a layout, an interaction, a density, or a behaviour,
    a timing, an approach. No decision means no prototype, and the work goes to `feature`. Done when the
    decision is one sentence.

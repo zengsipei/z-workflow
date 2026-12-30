@@ -5,10 +5,9 @@ audits from evidence.
 
 1. Skip the plan when the change is one or two files with an obvious approach. Say so and stop, because
    a plan that costs more than the change is not a deliverable. Done when the skip is stated.
-2. Resolve the capability `multi-phase-plan` against `../references/capabilities.md`. Installed: read
-   that file at the path it resolved to and follow it as written, checker included. Missing: write the
-   plan from the shape in step 4 and say the upstream checker was unavailable. Done when the layer is
-   named.
+2. Resolve the capability `multi-phase-plan` against `../references/capabilities.md`. Installed: follow
+   it as written, checker included. Missing: write the plan from the shape in step 4 and say the
+   upstream checker was unavailable. Done when the layer that won is named.
 3. Settle the open questions by prototype before writing, and keep each prototype's branch and result
    as evidence. Ask the operator only about a product or preference call no run can settle. Done when
    no section of the plan waits on an answer that a run could have produced.

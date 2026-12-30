@@ -4,8 +4,8 @@ Recommended when a session resumes work that an earlier one left unfinished.
 
 1. Locate the prior trail before touching anything: the branch and worktree, the run log, the notes
    tree, an open plan or map. Read the summary and the decision points rather than the whole transcript,
-   and parse a long one in a worker so the main thread keeps the reduced timeline. Done when the trail
-   is found and reduced.
+   and delegate parsing a long transcript to a fresh subagent so the main thread keeps the reduced
+   timeline. Done when the trail is found and reduced.
 2. Reconstruct the operational state: what landed, what is uncommitted, the open todos, the decisions
    already made. The trail is authoritative input, so it is read rather than re-derived. Done when the
    state is one block a reader could act on.

@@ -6,10 +6,10 @@ between items.
 The procedure is upstream's and is read verbatim; this route adds only what composition changes: the
 resolution, the grant, and the exit predicate.
 
-1. Resolve the capability `autopilot-full` against `../references/capabilities.md`. Installed: read that
-   file at the path it resolved to and follow it as written, changing no wording. Missing: mark every
-   step `skip: autopilot-full unresolved` and stop, because a queue run without that procedure is a
-   series of one-shot changes rather than autopilot. Done when the layer that won is named in the reply.
+1. Resolve the capability `autopilot-full` against `../references/capabilities.md`. Installed: follow it
+   as written, changing no wording. Missing: mark every step `skip: autopilot-full unresolved` and stop,
+   because a queue run without that procedure is a series of one-shot changes rather than autopilot. Done
+   when the layer that won is named.
 2. Resolve every name the upstream body uses against the second table of the same file before the first
    spawn. A name in neither table is a skipped step carrying its reason. Done when no step names a
    facility this machine cannot supply.

@@ -2,7 +2,7 @@
 
 The running record of a hillclimb: one tab-separated row per attempt, kept or reverted, written as attempts happen and read before the next one. It is the experiment log artifact from DESIGN.md section 5, which never settles, so it lives at the draft path `<repo>/.scratch/<feature>/decision.tsv` and stays out of the tree, gitignored.
 
-The header row ships in `../templates/decision.tsv`, relative to the playbook that drives the loop, `playbooks/investigation.md`. Copy that header into a new log before the first attempt.
+The header row ships in `../templates/decision.tsv`, relative to the playbook that drives the loop, `playbooks/hillclimb.md`. Copy that header into a new log before the first attempt.
 
 ## Two logs, and which one this is
 

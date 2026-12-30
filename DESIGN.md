@@ -1,12 +1,12 @@
 # DESIGN: z-workflow v1
 
-Status: design, awaiting owner sign-off. Date 2026-11-14.
+Status: accepted. Date 2026-11-14.
 
 ## 1. What this is
 
 A portable personal agent workflow, shipped as skills in the `.agents/skills` convention and harness-neutral by construction. This repo is the only source of truth; `scripts/link-skills.sh` symlinks every skill into `~/.agents/skills` (and `~/.claude/skills` when it exists), so `git pull` updates every harness at once. Running it again converges: it prunes a link whose skill was renamed or deleted, and it leaves a link that points at a live copy elsewhere, a worktree for example, unless told to take it over.
 
-The purpose is composition, not replacement. It starts from three upstream bodies of work, each good at one thing: pstack at the process, the matt skill set at domain-driven design and ticket management, and write-notes-like-deepseek at decision notes. The set is open, and another upstream joins the same way. This workflow combines them into one spine, and it stays usable beside any of them installed on its own: the `zw-` namespace, steps that name only `zw-` skills, and verbatim vendoring exist so that neither side collides with or requires the other. The workflow also has to hold the agent to its work, which is why its rules end in checkers that exit non-zero instead of in advice. Flexible and effective is the bar; a cheaper route is a means to it, never the goal.
+The purpose is composition, not replacement. It starts from three upstream bodies of work, each good at one thing: pstack at the process, the matt skill set at domain-driven design and ticket management, and write-notes-like-deepseek at decision notes. The set is open, and another upstream joins the same way. This workflow combines them into one spine, and it stays usable beside any of them installed on its own: the `zw-` namespace, steps that name a capability rather than an installed skill, and verbatim vendoring exist so that neither side collides with or requires the other. The workflow also has to hold the agent to its work, which is why its rules end in checkers that exit non-zero instead of in advice. Flexible and effective is the bar; a cheaper route is a means to it, never the goal.
 
 Non-goals: no DSH plugin, no new DDD vocabulary skills (reuse the installed `domain-modeling` and `codebase-design` as reference), no team or multi-agent product, no event-driven automations.
 
@@ -38,30 +38,29 @@ Non-goals: no DSH plugin, no new DDD vocabulary skills (reuse the installed `dom
 
 ## 3. Repo layout
 
-```
-z-workflow/
-  AGENTS.md                  the route to the rules and the guards for agents working here
-  DESIGN.md                  this file
-  docs/coding-standards.md   how to write here: the authoring, vendoring and install rules
-  skills/<name>/SKILL.md     one directory per skill (<= 1 level deep)
-  skills/<name>/references/  details loaded on demand
-  skills/zw/references/harness/  the harness adapters, one file per harness
-  skills/zw/playbooks/*.md   the built-in routes, one file each
-  skills/zw/references/capabilities.md  the ladder, the capability table, and the names an upstream body uses
-  skills/<name>/scripts/     skill-local helpers, executable
-  skills/<name>/vendor/      third-party files, byte-identical, with VENDOR.md beside them
-  skills/<name>/agents/      harness metadata for one skill, never a second SKILL.md
-  scripts/link-skills.sh     symlink skills into the harness roots
-  scripts/gate.sh            this repo's own gate, one command; CI runs it
-  scripts/upstream-drift.mjs which pinned upstream sources moved, read from the Upstream lines
-  scripts/verify-authoring.mjs  the authoring rules a script can read
-  skills/zw/scripts/verify-artifacts.mjs  spec/ticket contract checker (zero deps)
-  skills/zw/scripts/verify-install.mjs    install and vendor-integrity checker (zero deps)
-  skills/zw/scripts/capabilities.mjs      capability resolver and table check (zero deps)
-  skills/zw-write-notes-like-deepseek/vendor/write-notes-like-deepseek/  the notes skill and its checkers, verbatim
-  docs/adr/                  architecture decision records
-  samples/                   proof runs (v1 acceptance)
-```
+Top-level entries:
+
+| Entry | Role |
+|---|---|
+| `AGENTS.md` | the route to the rules and the guards for agents working here |
+| `README.md` | what the workflow is and how to install it |
+| `DESIGN.md` | this file, the contract |
+| `GLOSSARY.md` | the shared vocabulary |
+| `docs/` | the shared docs, including `docs/adr/` and `docs/agents/` |
+| `.github/workflows/gate.yml` | CI, which runs `scripts/gate.sh` |
+| `scripts/` | this repo's own checks and helpers: `gate.sh`, `link-skills.sh`, `upstream-drift.mjs`, `verify-authoring.mjs` |
+| `samples/` | proof runs (v1 acceptance) |
+
+Under `skills/`, the shape rules:
+
+- `skills/<name>/SKILL.md` is one per skill, one directory per skill, at most one level deep.
+- `skills/<name>/references/` holds details loaded on demand.
+- `skills/<name>/scripts/` holds skill-local helpers, executable.
+- `skills/<name>/vendor/` holds third-party files, byte-identical, with `VENDOR.md` beside them.
+- `skills/<name>/agents/` holds harness metadata for one skill, never a second `SKILL.md`.
+- The shared pieces live under `skills/zw/`: `playbooks/` (the built-in routes, one file each), `references/harness/` (the harness adapters, one file per harness), `references/capabilities.md` (the ladder, the capability table, and the names an upstream body uses), `references/playbooks.md` (the playbook layer and route list), and `scripts/` (shared checkers and helpers).
+
+The full file list is `git ls-files`; this layout names kinds, not every file.
 
 Frontmatter stays inside the portable subset: `name`, `description`, and optionally `disable-model-invocation`. Harness-specific metadata stays outside frontmatter, and Codex metadata, when present, matches the invocation flag. The syntax those fields stay inside, and the policy line, are in `docs/coding-standards.md` under Frontmatter subset and Codex invocation policy; reach them when writing or changing either.
 
@@ -112,33 +111,31 @@ Drafts are gitignored; only settled artifacts are committed. Tickets and specs d
 
 ## 6. Gates
 
-The notes gate is the vendored copy of write-notes-like-deepseek: `vendor/write-notes-like-deepseek/scripts/verify-agent-note-tree.ts`, `verify-agent-note-format.ts` and `verify-archived-agent-notes.ts`, run through `npx tsx` against the notes tree. z-workflow adds no note rule of its own, so a tree that passes here passes the upstream skill, and the reverse holds too. Sealing and the archive move are the same vendored scripts, `verify-archived-agent-notes.ts --write` and `archive-agent-note.ts`. `verify-artifacts.mjs` checks ticket numbering and dependency order, spec-to-ticket links, and the no-file-paths rule. It ships inside `skills/zw/scripts/` so a skills-CLI install carries it.
+The gate steps and the Rule to enforcer table live in `docs/agents/build-and-test.md`; the Gates table and the checker responsibilities live in `docs/workflow-dag.md`. This section holds only the contract they serve.
 
-`verify-install.mjs` is this repo's own gate, run with `--all` so every directory under `skills/` is judged. On an installed root, which other skill sets usually share, it judges only this workflow's namespace, `zw` and `zw-*`, and counts the rest. It checks the name shape, symlinked skill directories, the frontmatter subset and Codex policy, and vendor integrity, and it holds the contract in both directions: every resource a skill names ships, and every shipped file is named by an installed document. `docs/coding-standards.md` under Skill resources has the resolution mechanics behind that: how a resource path resolves, which paths are not dependencies, and which need no name.
+No host hooks in a target repo: the checkers are leaves on the closing step of `zw` and the last step of `zw-implement`, and each checker exits non-zero and prints what failed. A repo that skips the checks is unverified, not clean. z-workflow adds no note rule of its own, so a tree that passes here passes the upstream skill and the reverse holds too. The notes gate runs the vendored upstream checkers through `npx tsx`, and sealing and the archive move are the same vendored scripts, `verify-archived-agent-notes.ts --write` and `archive-agent-note.ts`.
 
-`playbooks.mjs` resolves which routes are in effect for a repo: the project layer first, then the user's, then the built-ins. It validates nothing: a playbook binds by its wording, so the checker has nothing to add.
+`verify-install.mjs` is this repo's own gate, run with `--all` so every directory under `skills/` is judged. On an installed root, which other skill sets usually share, it judges only this workflow's namespace, `zw` and `zw-*`, and counts the rest.
 
-`capabilities.mjs` is the one checker a route's wording does answer to, and it checks the table rather than the prose. `--list` prints where each capability resolves in this environment. `--check` fails on a local path that does not exist here, a row that names no path at all, a row declaring no missing step, and a duplicate capability, so a partial install cannot read as a complete one.
+`zw-how`'s `scripts/coverage.mjs` is a hint, not a gate: it exits zero whatever it reports, and its own `--test` does exit non-zero, like every checker here.
 
-`zw-how`'s `scripts/coverage.mjs` is not a gate. It prints which subsystem units no note claims and which `implemented` notes carry no `## Scope`, then exits zero whatever it says, because a tree also written by the upstream skill directly is heterogeneous by construction. Its own `--test` does exit non-zero, like every checker here.
-
-No host hooks in a target repo: the gate runs where the workflow already runs, namely the closing step of `zw` and the last step of `zw-implement`. Each checker exits non-zero and prints what failed. This repo's own gate is one command, `scripts/gate.sh`, and CI runs it on every push to `main` and every pull request, so the checkers that judge other repos are themselves checked without anyone remembering to. The same script runs `scripts/verify-authoring.mjs`, which holds each skill to the mechanical authoring rules in `docs/coding-standards.md`, and the offline record check of `scripts/upstream-drift.mjs`.
+This repo's own gate is one command, `scripts/gate.sh`, and CI runs it on every push to `main` and every pull request, so the checkers that judge other repos are themselves checked without anyone remembering to. The same script runs `scripts/verify-authoring.mjs`, which holds each skill to the mechanical authoring rules in `docs/coding-standards.md`, and the offline record check of `scripts/upstream-drift.mjs`.
 
 ## 7. Harness adaptation
 
-Delegation is the one thing that cannot be written harness-neutral, so it has one adapter file per harness under `skills/zw/references/harness/`, and every delegating skill names that adapter in its `## Harness` block instead of repeating it. `index.md` holds the portable part: one namespace of route keys, of which two are agent definitions upstream wrote and this repo vendors verbatim, `vendor/pstack/agents/poteto-agent.md` for every delegate and `comment-sicko.md` for the report-only comment pass, and the rest are the five playbook keys plus the sub-workload keys a fan-out leg can name. It also holds the order a route resolves in, most specific first: an authorized model or effort for the leg, then the authorized key's line or panel entry, then the harness's defaults. A `budget:` line supplies the effort a saved route leaves out. `dsh.md` is the first adapter and uses only DSH's own `subagent` tool, whose per-child provider, model and effort fields carry the route. `claude-code.md` is the second and uses only Claude Code's own delegation tool, whose per-child model and effort fields carry it; that harness has no provider, so its lines write the fixed placeholder `alias` in the provider slot.
+Delegation is the one thing that cannot be written harness-neutral, so there is one adapter file per harness under `skills/zw/references/harness/`, and every delegating skill names that adapter in its `## Harness` block instead of repeating it. `skills/zw/references/harness/index.md` holds the shared part: the key namespace (playbook, sub-workload and agent-type keys, including the two vendored agent definitions and `independent-verifier`) and the order a route resolves in, most specific first. The adapter files beside it hold the per-harness call shapes, field lists and tier slots.
 
-Routes live in z-workflow's own key table, `~/.agents/zw-roles.md`, resolved by `skills/zw/scripts/role-route.mjs`: one section per harness, one line per role, `inherit` when unset. It sits outside the skills root so an upgrade never overwrites it, and no plugin owns it. With no matching line the workflow supplies no override.
+Routes live in z-workflow's own key table, `~/.agents/zw-roles.md`, outside the skills root so an upgrade never overwrites it, resolved by `skills/zw/scripts/role-route.mjs`; no plugin owns the table, and with no matching line the workflow supplies no override.
 
-`codex.md` uses the native spawn tool and the model catalog exposed in the current session. A route the user configures or authorizes is applied to its workload without another prompt, when the spawn tool permits it. This does not authorize delegation. A user override for one leg takes priority; otherwise an unconfigured or `inherit` key leaves Codex's child defaults alone. The table uses `model` in the provider slot, which is not a spawn argument. The entry skill tracks the upstream tool schema and child configuration as separate paths.
+In Codex the delegation itself must also be authorized. A route the user configures or authorizes is applied to its workload without another prompt when the spawn tool permits it, but it does not authorize delegation. The entry skill tracks the upstream tool schema and child configuration as separate paths.
 
-`agy.md` is the native AGY adapter. A session that exposes `invoke_subagent`, `define_subagent` and `swarm` is the native harness, and `agy.md` governs how each is used. `invoke_subagent` takes one `Model` tier from `inherit`, `flash_lite`, `flash` and `pro`, with no provider and no effort. The table's `agy` section therefore writes the fixed word `tier` in the provider slot, `--check` refuses a third token, and the global `budget:` never applies to an `agy` line. First use reads the four tiers from the live tool schema. A tier is not a model family, so an independent leg names the tier it used and says the family is unconfirmed.
+`agy.md` is the native AGY adapter; its `invoke_subagent` route takes one of four tiers, not a model family, and the tier facts live in `agy.md` and `roles.md`.
 
-`agyt.md` is a profile rather than a harness. AGY started through `codex-tunnel` has delegation disabled by the tunnel host and works a tree on the far side of SSH, so its independent leg is a fresh session with the fixed point, the spec and the diff, and a change whose review never ran in one is reported INCONCLUSIVE rather than passed. That profile is distinct from the native harness that `agy.md` covers.
+`agyt.md` is a profile rather than a harness. AGY started through `codex-tunnel` has delegation disabled by the tunnel host and works a tree on the far side of SSH, so its independent leg is a fresh session with the fixed point, the spec and the diff, and a change whose review never ran in one is reported INCONCLUSIVE rather than passed.
 
-Initialization is lazy and the same on every harness. On the first delegation in a harness whose section is missing, the session proposes routes from what its own delegation tool lists, the user answers once, and the resolver validates and appends only that section. The steps live once, in `roles.md`, and each adapter names only where its models are listed. The installer never writes the table and an existing section is never updated. In Codex the delegation itself must also be authorized. The entry skill tracks the first-use sequence back to pstack's setup skill.
+Initialization is lazy and the same on every harness: the first-use sequence lives once in `skills/zw/references/harness/roles.md`, the resolver validates and appends only the missing section, the installer never writes the table, and an existing section is never updated. The entry skill tracks the first-use sequence back to pstack's setup skill.
 
-Each skill's `## Harness` block names DSH, Claude Code, Codex and AGY, and a profile such as `agyt` where it degrades differently. When spawn is unavailable, best-effort legs run sequentially on the main thread and the reply reports the loss. A leg that only means something from a context which did not write the code has no sequential substitute: it runs in a fresh session under the adapter's rule, or the reply reports it INCONCLUSIVE and the change stays unverified. Follow the adapter before substituting for a required route. When the mode has no user-input tool, ask inline.
+Each skill's `## Harness` block names DSH, Claude Code, Codex and AGY, and a profile such as `agyt` where it degrades differently. When spawn is unavailable, best-effort legs run sequentially on the main thread and the reply reports the loss. A leg that only means something from a context which did not write the code has no sequential substitute: it runs in a fresh session under the adapter's rule, or the reply reports it INCONCLUSIVE and the change stays unverified. When the mode has no user-input tool, ask inline.
 
 ## 8. v1 acceptance (done means)
 

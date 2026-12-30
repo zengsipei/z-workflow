@@ -19,8 +19,8 @@ sh scripts/gate.sh
 
 The script runs these steps in order and stops at the first failure, naming the command that failed:
 
-1. The seven self-tests: `verify-install.mjs`, `verify-artifacts.mjs`, `playbooks.mjs`, `role-route.mjs`, `zw-how`'s `coverage.mjs`, `scripts/upstream-drift.mjs` and `scripts/verify-authoring.mjs`, each with `--test`.
-2. The install check on `skills/` with `--all`, which is this repo's own gate, the authoring check on every skill, and the offline check of every `- Upstream:` line.
+1. The eight self-tests: `verify-install.mjs`, `verify-artifacts.mjs`, `playbooks.mjs`, `capabilities.mjs`, `role-route.mjs`, `zw-how`'s `coverage.mjs`, `scripts/upstream-drift.mjs` and `scripts/verify-authoring.mjs`, each with `--test`.
+2. The capability-table check (`skills/zw/scripts/capabilities.mjs --check`), the install check on `skills/` with `--all`, which is this repo's own gate, the authoring check on every skill, and the offline check of every `- Upstream:` line.
 3. The artifact check on this repo.
 4. The three vendored notes checkers under `skills/zw-write-notes-like-deepseek/vendor/write-notes-like-deepseek/scripts/`, `verify-agent-note-tree.ts`, `verify-agent-note-format.ts` and `verify-archived-agent-notes.ts`, through `npx --yes tsx`.
 5. The installer's syntax check, its self-test under temporary home directories, and its dry run.
@@ -44,6 +44,7 @@ One row per mechanical rule this repo keeps, with what enforces it. A rule that 
 | A skill directory is named `zw` or `zw-<kebab-case>`, and its frontmatter name matches | `verify-install.mjs` | the gate |
 | Frontmatter stays in the portable subset, and Codex policy matches the invocation mode | `verify-install.mjs` | the gate |
 | Every named resource ships, and every shipped file is named by an installed document | `verify-install.mjs` | the gate |
+| Capability rows resolve and are unique, a local path exists, and a declared missing step is present | `skills/zw/scripts/capabilities.mjs --check` | the gate |
 | A skill directory may be a symlink and an empty skills root is valid, while a broken skill link fails the check | `verify-install.mjs` | the gate |
 | A skill body has its title, its sections in order and a Harness section with one case per harness (DSH, Claude Code, Codex, AGY), stays under 120 lines, keeps CLI flags out of `## Steps`, and has no em dash | `scripts/verify-authoring.mjs` | the gate |
 | A model-invoked description starts "Use when", and a human-invoked one does not | `scripts/verify-authoring.mjs` | the gate |

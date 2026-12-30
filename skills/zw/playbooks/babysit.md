@@ -7,10 +7,10 @@ and checks.
    merge-ready, background triage, threads only, or one status check. An undeclared request defaults to
    drive, and a documentation-only change gets one status check. Done when the mode is the first line of
    the reply.
-2. Resolve the capability `pr-babysit` against `../references/capabilities.md`. Installed: read that file
-   at the path it resolved to and follow it as written, including its own stop conditions for the mode
-   declared in step 1. Missing: make one status read of the repo's forge and say in the reply that the
-   watch loop was not available. Done when the layer that won is named.
+2. Resolve the capability `pr-babysit` against `../references/capabilities.md`. Installed: follow it as
+   written, including its own stop conditions for the mode declared in step 1. Missing: make one status
+   read of the repo's forge and say in the reply that the watch loop was not available. Done when the
+   layer that won is named.
 3. Resolve the forge names against the second table of the same file: `gh` and `origin pr` are the forge
    the target repo records in `docs/agents/issue-tracker.md`. A repo with no recorded forge skips the
    forge step with that reason rather than assuming one. Done when the forge in use is named.

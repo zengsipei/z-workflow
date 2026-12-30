@@ -2,9 +2,8 @@
 
 Recommended at the end of any route that lands work, and invoked as the last step of the routes that do.
 
-1. Resolve the capability `opening-a-pr` against `../references/capabilities.md`. Installed: read that
-   file at the path it resolved to and follow it as written. Missing: follow steps 2 to 6 here and say
-   the upstream shape did not run. Done when the layer that won is named.
+1. Resolve the capability `opening-a-pr` against `../references/capabilities.md`. Missing: follow steps
+   2 to 6 here and say the upstream shape did not run. Done when the layer that won is named.
 2. Branch off the current base, never off another change, unless the work genuinely builds on one, and
    say which. Done when the base is named.
 3. Make the change one verifiable unit: the code, its tests, and the evidence the route gathered. Done

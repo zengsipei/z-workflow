@@ -3,9 +3,8 @@
 Recommended when the capture already exists and the diagnosis comes from the artifact rather than from a
 live process.
 
-1. Resolve the capability `trace-forensics` against `../references/capabilities.md`. Installed: read
-   that file at the path it resolved to and follow it as written. Missing: follow steps 2 to 5 here and
-   say the upstream shape did not run. Done when the layer that won is named.
+1. Resolve the capability `trace-forensics` against `../references/capabilities.md`. Missing: follow
+   steps 2 to 5 here and say the upstream shape did not run. Done when the layer that won is named.
 2. Identify the artifact's format and load it with a tool that fits it. The artifact is a fixed dataset:
    read it rather than re-running the program that produced it. Done when the format is named.
 3. Transform it into something queryable, one row per sample, frame or node, before reading any of it.

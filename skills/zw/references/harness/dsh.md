@@ -51,11 +51,7 @@ the whole panel when the line holds more than one route. Pass `--route-index` to
 | Sub-workload | `how-explorer` cheap, `how-explainer` strong | a fan-out leg and its synthesizer are different jobs |
 | Agent type | `poteto-agent`, `comment-sicko`, `independent-verifier` | `independent-verifier` must not share the writer's route |
 
-A brief names the key, and the key's line decides the route. When the brief also names a model or
-effort, that field wins over the line.
-
-For a leg harder or easier than its key, pass the ladder `list_subagent_models` printed and let the
-resolver move along it:
+Resolution order and tier shifts are in index.md; pass the ladder this harness lists.
 
 ```text
 node scripts/role-route.mjs review-standards --harness dsh --efforts low,high --shift 1

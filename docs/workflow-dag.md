@@ -4,7 +4,7 @@ Status: derived from `DESIGN.md` section 4 and `skills/*/SKILL.md`. Regenerate b
 
 The workflow is a directed graph with one back edge. The spine runs once per task, top to bottom. Three side lanes hang off it, plus the support skills any node may call and the leaves the user runs directly. Every node is a skill; every edge carries one artifact or one approval.
 
-No step names a skill from outside this repo. A capability the spine needs is a `zw-` skill; an installed skill is reference material, never a step. One node is not a `zw-` skill: `verify-<app>`, the project-local verification skill this workflow generates into the target repo and then drives for evidence.
+A route step names a capability, not an installed skill: it resolves local first, then to an installed upstream file read where it sits, then to a declared skip with its reason, and `capabilities.mjs` proves each resolution. One node is not a `zw-` skill: `verify-<app>`, the project-local verification skill this workflow generates into the target repo and then drives for evidence, is the workflow's own artifact.
 
 ## Spine
 
@@ -124,10 +124,11 @@ The target-repo checkers are leaves on the spine, not hooks: they run in the clo
 | `zw-write-notes-like-deepseek/vendor/write-notes-like-deepseek/scripts/*.ts` | The whole notes contract, run through `npx tsx`: tree and lifecycle shape, note format, relative links, and the sha256 seals of archived notes. Vendored verbatim, so the upstream skill judges a tree the same way |
 | `verify-artifacts.mjs` | Ticket numbers and dependency order, the seven spec sections, a spec naming every sibling ticket, the no-file-paths rule |
 | `playbooks.mjs` | Which routes are in effect for a repo, by layer, resolved from the repo root. It validates nothing: a playbook binds by its wording, so a bad one is edited, not rejected |
+| `capabilities.mjs` | The capability table and ladder: each row resolves local first, then to an installed upstream file read where it sits, then to a declared skip. Fails on a missing local path, a row that can never resolve, a row with no missing step, and a duplicate |
 | `verify-install.mjs` | The installed skill set: the `zw` namespace and name shape, frontmatter in the portable subset, Codex policy matching the invocation mode, every named resource shipped and every shipped file named, vendor hashes. In a shared root it judges only `zw` and `zw-*`; this repo's gate adds `--all` |
 | `zw-how/scripts/coverage.mjs` | Not a gate: it prints unclaimed units and notes with no `## Scope`, and exits zero whatever it says. A tree also written by the upstream skill is heterogeneous by construction, so the report is the adoption curve rather than a verdict |
 
-`verify-artifacts.mjs`, `playbooks.mjs` and `verify-install.mjs` ship inside `skills/zw/scripts/`, the notes checkers inside the notes skill's vendor tree, and `coverage.mjs` inside `zw-how`, so `npx skills add` carries each one with the skill that names it.
+`verify-artifacts.mjs`, `playbooks.mjs`, `capabilities.mjs`, `role-route.mjs` and `verify-install.mjs` ship inside `skills/zw/scripts/`, the notes checkers inside the notes skill's vendor tree, and `coverage.mjs` inside `zw-how`, so `npx skills add` carries each one with the skill that names it.
 
 A target repo that skips the first two rows is unverified, not clean.
 

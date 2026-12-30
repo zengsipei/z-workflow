@@ -79,11 +79,7 @@ use it as `subagent_type` and still hand over the `zw/SKILL.md` path: the same d
 same name is reuse, not a conflict. A built-in read-only type suits a
 `how-explorer` or `why-investigator` leg that only searches; the key's line still supplies the model.
 
-A brief names the key, and the key's line decides the route. When the brief also names a model or
-effort, that field wins over the line. The user naming a model for one leg in the conversation is
-that same case.
-
-For a leg harder or easier than its key, pass the tool's ladder and let the resolver move along it:
+Resolution order and tier shifts are in index.md; pass the ladder this harness lists.
 
 ```text
 node scripts/role-route.mjs review-standards --harness claude-code --efforts low,medium,high,xhigh,max --shift 1

@@ -40,7 +40,7 @@ When `agents/openai.yaml` is present, its block `policy.allow_implicit_invocatio
 
 ## Scripts
 
-A script here is a checker, a helper a skill calls, or this repo's gate. Zero dependencies for a script written here: node ESM or POSIX shell, nothing to install. Exit non-zero on failure and print what failed and where. Every checker ships fixtures and a `--test` mode that runs them, so a broken checker fails loudly instead of passing silently. A vendored script keeps the runtime it shipped with; the notes checkers are TypeScript and run through `npx tsx`.
+A script here is a checker, a helper a skill calls, or this repo's gate. Zero dependencies for a script written here: node ESM, POSIX shell or bash, nothing to install. Exit non-zero on failure and print what failed and where. Every checker ships fixtures and a `--test` mode that runs them, so a broken checker fails loudly instead of passing silently. A vendored script keeps the runtime it shipped with; the notes checkers are TypeScript and run through `npx tsx`.
 
 ## Vendoring
 

@@ -3,9 +3,8 @@
 Recommended when a reimplementation has to match an existing surface exactly, where equivalence is
 proven by image difference rather than by eye.
 
-1. Resolve the capability `visual-parity` against `../references/capabilities.md`. Installed: read that
-   file at the path it resolved to and follow it as written. Missing: follow steps 2 to 5 here and say
-   the upstream shape did not run. Done when the layer that won is named.
+1. Resolve the capability `visual-parity` against `../references/capabilities.md`. Missing: follow
+   steps 2 to 5 here and say the upstream shape did not run. Done when the layer that won is named.
 2. Establish the baseline before any migration: a harness that captures the current surface across its
    states. No baseline means no parity claim, so this is a blocking step rather than a follow-up. Done
    when the baseline exists at a named path.

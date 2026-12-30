@@ -57,8 +57,7 @@ for the command line, and none of them is a valid `Model` value.
 ## Main thread and children
 
 The main thread owns the plan, the review verdict, and verification; a child produces one leg and
-never the decision. Delegate all hands-on work, including debugging, to subagents, each started with
-a fresh context window. A leg that only means something from a context that did not write the code,
+never the decision. A leg that only means something from a context that did not write the code,
 such as an independent review or an independent scan of sources, is its own fresh child. A contested
 design call goes to a single owner that fans out internally after its blocking phase.
 
@@ -82,14 +81,8 @@ effort slot.
 
 ## Delegation unavailable
 
-When the session exposes no `invoke_subagent` or the host denies it, best-effort legs run sequentially
-on the main thread and the reply reports the fallback. That covers the legs whose output this context
-can produce at all. A leg whose result only means something from a context that did not write the
-code, such as `review-standards`, `review-spec`, or `independent-verifier`, has no sequential
-substitute: run on the main thread, it reports what the writer already believed. Either a fresh
-context runs it, or the reply reports the leg as INCONCLUSIVE and the change stays unverified. A
-same-context pass is never reported as independent. A route the user required is not replaced
-silently: report the limitation and ask before substituting.
+Follow [index.md](index.md) Degradation. A route the user required is not replaced silently: report
+the limitation and ask before substituting.
 
 ## Continuing and stopping
 

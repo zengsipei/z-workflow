@@ -1,62 +1,37 @@
-# Agent Note: agyt 远程形态单独建适配,独立性腿改为新开会话
+# Agent Note: Give the agyt remote profile its own adapter and move independent legs to a fresh session
 
 Status: implemented
 
 ## Problem
 
-z-workflow 的适配层按"一个 harness 一个文件"组织(D10),但 AGY 有两种运行形态:本机原生 AGY 有
-`invoke_subagent` / `define_subagent` / `swarm`;经 `codex-tunnel` 唤起的远程 AGY(下称 agyt)由隧道宿主禁用
-subagent 与桌面交互,工作区在 SSH 另一侧。把两者写进同一个文件,等于把"无委派 + 远端无头"写成 AGY 的形态
-事实,原生形态的并行能力会被同一段规则误伤。
+z-workflow's adapter layer is organized as one file per harness (D10), but AGY has two running forms: native AGY on the local machine has `invoke_subagent` / `define_subagent` / `swarm`; a remote AGY launched through `codex-tunnel` (hereafter agyt) has subagents and desktop interaction disabled by the tunnel host, and its workspace is on the other side of SSH. Writing both into one file would record "no delegation + remote headless" as a fact about AGY's form, and the native form's parallel capability would be caught by the same rule.
 
-`references/harness/index.md` 的 Degradation 原文只有一条:无 subagent 时"主线程顺序跑并报告降级"。对
-`zw-code-review` 这类需要"没写过这段代码的上下文"的腿,顺序执行等于取消:同一上下文自审报的是作者已经相信
-的东西。一次实际运行的结果是 12 个工单里 12 次名义挂载、0 次真正执行,且没有任何一处把它标成未验证。DESIGN
-第 7 节末段写着同一句,只收紧一处会让契约与 skills 立刻分叉。
+The Degradation section of `references/harness/index.md` had only one rule: without subagents, "run sequentially on the main thread and report the degradation". For a leg such as `zw-code-review` that needs "a context which did not write this code", sequential execution is the same as cancelling it: a self-review in the same context reports what the author already believes. One actual run produced 12 nominal mounts across 12 tickets, 0 actual executions, and not one place marked it unverified. The last paragraph of DESIGN section 7 says the same thing, and tightening only one place would immediately fork the contract from the skills.
 
-`playbooks/bug-fix.md` 第 1 步是 Mandatory 的"在真实表面复现",而 agyt 会话拿不到桌面窗口,规则在此变成死门。
+`playbooks/bug-fix.md` step 1 is the Mandatory "reproduce on the real surface", but an agyt session has no desktop window, so the rule becomes a dead end there.
 
-归档路径另有一个确定性失败:vendor 的 `archive-agent-note.ts` 用 `l === "Status: implemented"` 精确匹配,
-格式检查器却先归一行尾再读(`verify-agent-note-format.ts`),于是 CRLF 笔记过得了门禁、归档必失败。vendor 规则
-是"文件永不被编辑",修不落在那个文件里。
+The archive path has another deterministic failure: the vendored `archive-agent-note.ts` matches exactly with `l === "Status: implemented"`, while the format checker first normalizes line endings before reading (`verify-agent-note-format.ts`), so a CRLF note passes the gate and always fails to archive. The vendor rule is "a file is never edited", so the fix does not land in that file.
 
 ## Decision
 
-五处落地,彼此配套:
+Five connected changes land together:
 
-1. 新增 `skills/zw/references/harness/agyt.md`,在 `index.md` 的 Adapters 表登记一行并标注 `none: the tunnel
-   disables delegation`。文件开头写明它是 profile 而不是 harness:原生 AGY 保留自己的 subagent 工具,不受该
-   文件约束。`roles.md` 不加 agyt 段,因为该形态永不 spawn child,`role-route.mjs` 没有 route 可解析。
-2. `index.md` Degradation 拆成两条:顺序执行只覆盖本上下文产得出来的腿;独立性腿没有顺序替代,要么由新上下文
-   执行,要么在 reply 里报 `INCONCLUSIVE`,改动保持未验证。DESIGN 第 7 节改成同一口径,DESIGN 第 7 节同时
-   记录 agyt 这一行只是 profile。
-3. `playbooks/bug-fix.md` 第 1 步加远端无桌面分支:最深无头入口走到同一条失败路径即为真实表面,修复后补恰好
-   一次真机确认,并分别点名复现面与确认面。Mandatory 的"复现优先"没有放松,放松的只是"哪个表面算真实表面"。
-4. `zw-write-notes-like-deepseek` 新增 `scripts/normalize-note-eol.mjs`(零依赖、幂等、`--test` 覆盖 CRLF
-   改写、LF 不动、二次运行不再变),归档前先归一化。Harness 的三条检查命令改成 `npx --yes tsx`,消掉无终端
-   shell 里的安装提示这一轮重试。
-5. 本笔记记录取舍。
+1. `skills/zw/references/harness/agyt.md` is added, with one row in the Adapters table of `index.md` marked `none: the tunnel disables delegation`. The top of the file states that it is a profile rather than a harness: native AGY keeps its own subagent tools and is not bound by that file. `roles.md` gets no agyt section, because that form never spawns a child, so `role-route.mjs` has no route to resolve.
+2. The Degradation section of `index.md` splits into two rules: sequential execution covers only legs this context can produce; an independence leg has no sequential substitute, so it either runs in a new context or the reply reports `INCONCLUSIVE` and the change stays unverified. DESIGN section 7 is changed to the same wording, and DESIGN section 7 also records that the agyt row is only a profile.
+3. `playbooks/bug-fix.md` step 1 gets a remote headless branch: the deepest headless entry point that reaches the same failure path is the real surface, and after the fix comes exactly one real-device confirmation, naming the reproduction surface and the confirmation surface separately. The Mandatory "reproduce first" rule is not relaxed; only "which surface counts as the real surface" is relaxed.
+4. `zw-write-notes-like-deepseek` adds `scripts/normalize-note-eol.mjs` (zero-dependency, idempotent, with `--test` covering CRLF rewrite, LF left unchanged, and a second run changing nothing), and normalization runs before archiving. The three check commands in Harness change to `npx --yes tsx`, eliminating this round's retry from the install prompt in a terminal-less shell.
+5. This note records the trade-offs.
 
 ## Alternatives considered
 
-- **单一 `agy.md` 写两种形态**:最强论据是一个 harness 一个文件、文件数最少。否掉的理由:隧道形态的"无委派"由
-  宿主配置产生,不是 AGY 的能力边界;写进通用文件以后,本机形态的并行会被同一段降级文字覆盖。
-- **直接改 vendor 的 `archive-agent-note.ts` 并更新 `VENDOR.md` 的 sha256**:最强论据是一次改完、不必多一个
-  脚本。否掉的理由:vendor 规则 1 要求字节一致,规则 3 存在的意义就是"改过的副本不能冒充原件",手改清单等于
-  让该规则自证;一旦后人对上游重同步,本地改动静默消失。
-- **只在写作规范里要求 LF 行尾**:最强论据是不加任何代码。否掉的理由:门禁本身接受 CRLF,人照着规范写仍会踩,
-  错在归档脚本的精确匹配,不在作者。
-- **把审查降级成主线程顺序自审并标注**:最强论据是零成本。否掉的理由:输出与作者共享同一信念集,名为审查实为
-  无独立信息,标注也救不回判断质量。
-- **新写一条 ADR**:最强论据是"第四个适配器 + profile 概念"算架构决定。否掉的理由:D10 已经是"一个 harness 一个
-  适配器",本次只是在它内部区分 profile,改 DESIGN 第 7 节即可,再加一份 ADR 是同一决定的第二个副本。
+- **A single `agy.md` for both forms**: the strongest argument is one file per harness and the fewest files. It loses because the tunnel form's "no delegation" comes from host configuration, not an AGY capability limit; written into a shared file, the local form's parallelism would be covered by the same degradation text.
+- **Edit the vendored `archive-agent-note.ts` directly and update its sha256 in `VENDOR.md`**: the strongest argument is one fix with no extra script. It loses because vendor rule 1 requires byte-identical files, and the whole point of rule 3 is that "an edited copy cannot pass as the original"; hand-editing the manifest makes that rule certify itself, and a later re-sync from upstream would silently drop the local change.
+- **Only require LF line endings in the writing standard**: the strongest argument is that no code is added. It loses because the gate itself accepts CRLF, so a person following the standard would still hit the failure; the fault is the archive script's exact match, not the author.
+- **Degrade review to a sequential main-thread self-review and mark it**: the strongest argument is zero cost. It loses because the output shares the author's belief set: it is called a review but carries no independent information, and a mark cannot recover the quality of the judgement.
+- **Write a new ADR**: the strongest argument is that "a fourth adapter + the profile concept" counts as an architecture decision. It loses because D10 is already "one adapter per harness"; this change only distinguishes a profile inside it, so changing DESIGN section 7 is enough, and another ADR would be a second copy of the same decision.
 
 ## Consequences
 
-- 收益:远端形态第一次有名字可查的降级路径;审查腿的失败从静默消失变成 reply 上的一行 `INCONCLUSIVE`;
-  CRLF 笔记的归档失败消失;无终端环境里的 npx 提示消失。
-- 代价:独立审查依赖人手动开第二个会话,忘记时只剩一行提示,门禁不会替人开;agyt 与原生 AGY 的边界靠文件开头
-  的文字维持,没有检查器能判断"当前会话是否 agyt";`normalize-note-eol.mjs` 是对上游缺陷的长期本地兜底,
-  上游修好之前不能删。
-- 回滚:删 `agyt.md` 与 `index.md` 的登记行,还原 Degradation 两条与 bug-fix 第 1 步、DESIGN 两处段落的措辞;
-  归一化脚本无依赖,可独立保留。
+- Gain: the remote form has a degradation path with a name to look up for the first time; a review leg's failure changes from disappearing silently to one `INCONCLUSIVE` line in the reply; the archive failure for CRLF notes is gone; the npx prompt in a terminal-less environment is gone.
+- Cost: independent review depends on a person manually opening a second session; if they forget, only one line of notice remains and the gate will not open one for them; the boundary between agyt and native AGY is maintained by the words at the top of the file, and no checker can tell whether the current session is agyt; `normalize-note-eol.mjs` is a long-term local workaround for an upstream defect and cannot be deleted until upstream is fixed.
+- Rollback: delete `agyt.md` and its row in `index.md`, and restore the two Degradation rules, bug-fix step 1, and the wording of the two DESIGN passages; the normalization script has no dependencies and can be kept independently.

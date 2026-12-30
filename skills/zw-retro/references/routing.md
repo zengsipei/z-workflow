@@ -4,7 +4,7 @@
 
 Before proposing any fix, classify the mistake.
 
-Mechanical: a fixed pattern a script can detect with no judgement. Examples: a banned API, an import shape, a file-location rule, a naming pattern, a formatting rule. A mechanical mistake ends as a rule the repo enforces, at the highest rung of the order below that the repo allows: architecture, the linter or a hook, then a CI job. Default to the highest rung available over writing prose.
+Mechanical: a fixed pattern a script can detect with no judgement. Examples: a banned API, an import shape, a file-location rule, a naming pattern, a formatting rule. A mechanical mistake ends as a rule the repo enforces, at the highest rung of the order below that the repo allows: architecture, types and lint, then a behavioural test. Default to the highest rung available over writing prose.
 
 Judgement: a mistake that needs context or taste to spot. Examples: cross-file consistency, matching the surrounding style, a design or naming call no pattern captures. A judgement mistake gets a written standard in the repo's standards file, enforced at review, never at implementation time.
 

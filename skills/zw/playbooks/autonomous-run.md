@@ -2,9 +2,9 @@
 
 Recommended when one task is driven to a stated end with no stop for the user along the way.
 
-1. Resolve the capability `autonomous-run` against `../references/capabilities.md`. Installed: read that
-   file at the path it resolved to and follow it as written. Missing: run one bounded batch instead and
-   say in the reply that the loop procedure was not available. Done when the layer that won is named.
+1. Resolve the capability `autonomous-run` against `../references/capabilities.md`. Missing: run one
+   bounded batch instead and say in the reply that the loop procedure was not available. Done when the
+   layer that won is named.
 2. Write the exit condition as a checkable predicate before the first iteration: a repro fixed, tests
    green, a pixel difference at zero. Done when a reader can check it without asking what was meant.
 3. Name the wake mechanism, or the gap. A watched event (CI, a merge, a ref advancing) gets one
